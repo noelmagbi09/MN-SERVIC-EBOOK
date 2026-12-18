@@ -1,0 +1,166 @@
+/* ==========================================================================
+   MN SERVIC EBOOK - STYLES SPÉCIFIQUES & DESIGN SYSTEM
+   Palette : Vert Émeraude (#047857), Ambre Doré (#f59e0b), Ardoise Sombre
+   ========================================================================== */
+
+:root {
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --secondary: #d97706;
+  --accent: #f59e0b;
+  --bg-light: #f8fafc;
+  --card-bg: #ffffff;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-serif-book {
+  font-family: 'Playfair Display', Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+/* Effet 3D Réaliste sur les Couvertures de Livres */
+.book-cover-3d {
+  position: relative;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.book-cover-3d:hover {
+  transform: translateY(-8px) rotateY(-4deg);
+  box-shadow: -10px 18px 25px -5px rgba(0, 0, 0, 0.25), -2px 8px 10px -3px rgba(0, 0, 0, 0.15);
+}
+
+.book-spine-effect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 12px;
+  background: linear-gradient(to right, rgba(0,0,0,0.35) 0%, rgba(255,255,255,0.2) 50%, rgba(0,0,0,0.25) 100%);
+  pointer-events: none;
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+/* Badge Styles */
+.badge-digital {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.badge-physical {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.badge-hybrid {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  color: white;
+}
+
+/* Smooth Scroll & Transitions */
+html {
+  scroll-behavior: smooth;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Reader Modes */
+.reader-mode-light {
+  background-color: #ffffff;
+  color: #1e293b;
+}
+
+.reader-mode-sepia {
+  background-color: #fbf0d9;
+  color: #5f4b32;
+}
+
+.reader-mode-dark {
+  background-color: #18181b;
+  color: #e4e4e7;
+}
+
+/* Watermark Text */
+.watermark-overlay {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Animations de Modales */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-modal {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Toast Notification */
+#toast-container {
+  position: fixed;
+  bottom: 80px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  animation: toastIn 0.3s ease forwards;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Print Invoice Styles */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-invoice, #printable-invoice * {
+    visibility: visible;
+  }
+  #printable-invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}

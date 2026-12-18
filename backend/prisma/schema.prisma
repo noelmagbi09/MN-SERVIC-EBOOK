@@ -1,0 +1,196 @@
+// Prisma Schema pour MN SERVIC EBOOK
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum Origin {
+  AFRICAINE
+  EUROPEENNE
+  INTERNATIONALE
+}
+
+enum DigitalFormat {
+  PDF
+  EPUB
+  MOBI
+  AUDIO
+}
+
+enum PaymentMethod {
+  WAVE
+  ORANGE_MONEY
+  MTN_MONEY
+  MOOV_MONEY
+  CARD
+  CASH_ON_DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum ShippingStatus {
+  NONE
+  PREPARING
+  SHIPPED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderItemFormat {
+  DIGITAL_PDF
+  DIGITAL_EPUB
+  PHYSICAL
+  HYBRID_PACK
+}
+
+model User {
+  id           String            @id @default(uuid())
+  fullName     String
+  email        String            @unique
+  phone        String?           @unique
+  age          Int?
+  passwordHash String
+  role         Role              @default(CLIENT)
+  avatarUrl    String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  orders       Order[]
+  downloads    DigitalDownload[]
+}
+
+model Category {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  description String?
+  icon        String?
+  parentId    String?
+  parent      Category?  @relation("SubCategories", fields: [parentId], references: [id])
+  children    Category[] @relation("SubCategories")
+  books       Book[]
+  createdAt   DateTime   @default(now())
+}
+
+model Book {
+  id                   String            @id @default(uuid())
+  title                String
+  slug                 String            @unique
+  author               String
+  description          String
+  isbn                 String?
+  publisher            String?
+  publicationYear      Int?
+  language             String            @default("Français")
+  pageCount            Int?
+  
+  categoryId           String
+  category             Category          @relation(fields: [categoryId], references: [id])
+  origin               Origin            @default(AFRICAINE)
+  tags                 String[]
+  
+  coverUrl             String
+  previewPdfUrl        String?
+  
+  // Fichier E-book jusqu'à 1 Go
+  isDigital            Boolean           @default(true)
+  digitalPrice         Float             @default(0)
+  digitalFileUrl       String?
+  digitalFileName      String?
+  digitalFileSizeBytes BigInt?           // Supporte 1 Go
+  digitalFormat        DigitalFormat     @default(PDF)
+  
+  isPhysical           Boolean           @default(false)
+  physicalPrice        Float             @default(0)
+  stockQuantity        Int               @default(0)
+  weightGrams          Int               @default(300)
+  
+  ratingAvg            Float             @default(5.0)
+  ratingCount          Int               @default(0)
+  isFeatured           Boolean           @default(false)
+  isBestseller         Boolean           @default(false)
+  
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  
+  orderItems           OrderItem[]
+  downloads            DigitalDownload[]
+}
+
+model Order {
+  id                String          @id @default(uuid())
+  orderNumber       String          @unique
+  userId            String
+  user              User            @relation(fields: [userId], references: [id])
+  
+  subtotal          Float
+  shippingFee       Float           @default(0)
+  totalAmount       Float
+  
+  paymentMethod     PaymentMethod
+  paymentStatus     PaymentStatus   @default(PENDING)
+  transactionRef    String?
+  paidAt            DateTime?
+  
+  // Envoi e-book par email par l'admin
+  ebookSentByEmail  Boolean         @default(false)
+  ebookSentAt       DateTime?
+  
+  hasPhysicalItems  Boolean         @default(false)
+  shippingStatus    ShippingStatus  @default(NONE)
+  recipientName     String?
+  recipientPhone    String?
+  recipientEmail    String?
+  shippingCity      String?
+  shippingAddress   String?
+  
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  
+  items             OrderItem[]
+  downloads         DigitalDownload[]
+}
+
+model OrderItem {
+  id         String          @id @default(uuid())
+  orderId    String
+  order      Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  bookId     String
+  book       Book            @relation(fields: [bookId], references: [id])
+  format     OrderItemFormat
+  quantity   Int             @default(1)
+  unitPrice  Float
+  totalPrice Float
+}
+
+model DigitalDownload {
+  id               String    @id @default(uuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id])
+  bookId           String
+  book             Book      @relation(fields: [bookId], references: [id])
+  orderId          String
+  order            Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  downloadToken    String    @unique
+  tokenExpiresAt   DateTime
+  downloadCount    Int       @default(0)
+  maxDownloads     Int       @default(5)
+  lastDownloadedAt DateTime?
+  createdAt        DateTime  @default(now())
+}
