@@ -3,16 +3,20 @@
 // Monnaie : Francs CFA (XOF)
 // ==============================================================================
 
-// Compte Administrateur Unique et Sécurisé
-const DEFAULT_ADMIN = {
+// Profil de l'Administrateur (aucun mot de passe n'est stocké dans le code).
+// Le mot de passe est défini par l'administrateur au premier lancement puis
+// conservé uniquement sous forme hachée (PBKDF2-HMAC-SHA256, sel aléatoire).
+const DEFAULT_ADMIN = Object.freeze({
   id: "usr_admin_01",
   fullName: "Noel Magbi",
   email: "noelmagbi09@gmail.com",
   phone: "+225 05 46 42 88 48",
   age: 35,
-  password: "Noel4545@", // Mot de passe administrateur confidentiel
   role: "admin"
-};
+});
+
+// Image de secours si une couverture est absente ou invalide
+const FALLBACK_COVER = "covers/default.svg";
 
 const INITIAL_BOOKS = [
   {
@@ -28,7 +32,7 @@ const INITIAL_BOOKS = [
     publicationYear: 1970,
     pages: 208,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-001.svg",
     isDigital: true,
     digitalPrice: 3000,
     digitalFileName: "Les_Soleils_des_Independances_Kourouma.pdf",
@@ -60,7 +64,7 @@ Pourtant, en Fama coulait encore le sang fier des conquérants. Et cette terre d
     publicationYear: 1973,
     pages: 384,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-002.svg",
     isDigital: true,
     digitalPrice: 2800,
     digitalFileName: "L_Etrange_Destin_de_Wangrin.epub",
@@ -90,7 +94,7 @@ Wangrin appartenait à la grande race des ruseurs bienfaisants. Né sous le sign
     publicationYear: 2005,
     pages: 112,
     language: "Français / Nouchi",
-    cover: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-003.svg",
     isDigital: true,
     digitalPrice: 3500,
     digitalFileName: "Aya_de_Yopougon_Tome1_HD.pdf",
@@ -120,7 +124,7 @@ Tandis que mes copines Bintou et Adjoua ne pensent qu'à chasser les 'génito' e
     publicationYear: 2024,
     pages: 256,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-004.svg",
     isDigital: true,
     digitalPrice: 4000,
     digitalFileName: "Encyclopedie_Plantes_Medicinales_CI_2024.pdf",
@@ -150,7 +154,7 @@ Le Moringa oleifera, surnommé 'l'arbre de vie', contient sept fois plus de vita
     publicationYear: 2025,
     pages: 180,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-005.svg",
     isDigital: true,
     digitalPrice: 3500,
     digitalFileName: "Livre_Recettes_Gastronomie_Ivoirienne_HD.pdf",
@@ -180,7 +184,7 @@ Pour réussir le véritable Kédjénou de poulet de brousse, le secret réside d
     publicationYear: 2026,
     pages: 220,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-006.svg",
     isDigital: true,
     digitalPrice: 4500,
     digitalFileName: "Entreprendre_et_Reussir_en_Afrique_Noel_Magbi.pdf",
@@ -213,7 +217,7 @@ Les trois piliers du succès entrepreneurial local :
     publicationYear: 1943,
     pages: 96,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1532012164546-f432f2e3777f?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-007.svg",
     isDigital: true,
     digitalPrice: 2000,
     digitalFileName: "Le_Petit_Prince_Saint_Exupery.epub",
@@ -243,7 +247,7 @@ On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux. C'est
     publicationYear: 1942,
     pages: 186,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1495640388908-05fa85288e61?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-008.svg",
     isDigital: true,
     digitalPrice: 2500,
     digitalFileName: "L_Etranger_Albert_Camus.pdf",
@@ -273,7 +277,7 @@ Le soleil était le même qu'au jour où j'avais enterré maman et, comme alors,
     publicationYear: 2023,
     pages: 450,
     language: "Français / Dioula / Baoulé",
-    cover: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-009.svg",
     isDigital: true,
     digitalPrice: 5000,
     digitalFileName: "Dictionnaire_Francais_Dioula_Baoule_Complet.pdf",
@@ -311,7 +315,7 @@ Salutations en Dioula :
     publicationYear: 2024,
     pages: 310,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-010.svg",
     isDigital: true,
     digitalPrice: 3000,
     digitalFileName: "Prieres_et_Meditations_365_Jours.pdf",
@@ -341,7 +345,7 @@ Que ce jour soit pour vous une source de paix inaltérable. Déposez vos fardeau
     publicationYear: 1979,
     pages: 160,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-011.svg",
     isDigital: true,
     digitalPrice: 2500,
     digitalFileName: "Une_si_longue_lettre_Mariama_Ba.pdf",
@@ -371,7 +375,7 @@ Modou est mort. Comment te raconter ? On ne prend pas rendez-vous avec le destin
     publicationYear: 1958,
     pages: 224,
     language: "Français",
-    cover: "https://images.unsplash.com/photo-1476275466078-4007374efbbe?w=600&auto=format&fit=crop&q=80",
+    cover: "covers/mne-bk-012.svg",
     isDigital: true,
     digitalPrice: 3000,
     digitalFileName: "Tout_s_effondre_Chinua_Achebe.mobi",

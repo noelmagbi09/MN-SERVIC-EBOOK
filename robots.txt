@@ -1,0 +1,5 @@
+# MN SERVIC EBOOK — robots.txt
+User-agent: *
+Allow: /
+Disallow: /backend/
+Disallow: /database/
