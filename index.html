@@ -372,163 +372,241 @@
     </section>
 
     <!-- ==================================================================== -->
-    <!-- VUE 4 : TABLEAU DE BORD ADMINISTRATEUR (RÉSERVÉ À NOEL MAGBI) -->
+    <!-- VUE 4 : TABLEAU DE BORD ADMINISTRATEUR -->
     <!-- ==================================================================== -->
-    <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-3xl border-2 border-amber-500/30">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">Espace Administrateur Privilégié</span>
-            <span class="text-xs text-slate-400">Connecté : <strong>Noel Magbi</strong></span>
-          </div>
-          <h1 class="text-2xl font-bold mt-1">Tableau de Bord & Gestion de la Boutique</h1>
-          <p class="text-xs text-slate-400">Consultez les commandes, envoyez les e-books par email et mettez en ligne des fichiers jusqu'à 1 Go.</p>
+    <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+      <!-- EN-TÊTE -->
+      <header class="admin-hero">
+        <div class="admin-hero-copy">
+          <span class="admin-hero-badge">Espace administrateur</span>
+          <h1>Tableau de bord</h1>
+          <p>Catalogue, clients, commandes, fichiers e-book et stocks : tout se gère ici.</p>
         </div>
-        <div class="flex items-center gap-3">
-          <button id="admin-add-book-btn" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg transition">
-            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Mettre un livre en ligne (1 Go)
+        <div class="admin-hero-actions">
+          <button type="button" id="admin-add-book-btn" class="admin-btn admin-btn--primary">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i> Nouveau livre
           </button>
-          <button onclick="App.switchTab('catalogue')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition">
-            Boutique
+          <button type="button" id="admin-export-sales-btn" class="admin-btn">
+            <i data-lucide="file-down" class="w-4 h-4" aria-hidden="true"></i> Exporter les ventes
           </button>
+          <button type="button" onclick="App.switchTab('catalogue')" class="admin-btn admin-btn--ghost">Boutique</button>
+        </div>
+      </header>
+
+      <!-- ALERTE STOCK -->
+      <div id="admin-stock-alert" class="admin-alert hidden" role="status">
+        <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i>
+        <span id="admin-stock-alert-text"></span>
+      </div>
+
+      <!-- INDICATEURS -->
+      <div class="admin-kpis">
+        <div class="admin-kpi">
+          <span>Revenus confirmés</span>
+          <strong id="admin-stat-revenue">0 FCFA</strong>
+          <small>Commandes payées uniquement</small>
+        </div>
+        <div class="admin-kpi">
+          <span>En attente</span>
+          <strong id="admin-stat-pending">0 FCFA</strong>
+          <small>Paiements à confirmer</small>
+        </div>
+        <div class="admin-kpi">
+          <span>Commandes</span>
+          <strong id="admin-stat-orders">0</strong>
+          <small id="admin-stat-clients">0 client</small>
+        </div>
+        <div class="admin-kpi">
+          <span>Panier moyen</span>
+          <strong id="admin-stat-average">0 FCFA</strong>
+          <small id="admin-stat-units">0 article vendu</small>
+        </div>
+        <div class="admin-kpi">
+          <span>Catalogue</span>
+          <strong id="admin-stat-books">0</strong>
+          <small id="admin-stat-stock">0 exemplaires papier</small>
+        </div>
+        <div class="admin-kpi">
+          <span>Répartition</span>
+          <strong id="admin-stat-digital-share" class="is-small">Aucune vente enregistrée</strong>
+          <small id="admin-stat-revenue-split">E-book / papier</small>
         </div>
       </div>
 
-      <!-- STATISTIQUES -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
-            <span>Revenus Ventes</span>
-            <i data-lucide="credit-card" class="w-4 h-4 text-emerald-600"></i>
-          </div>
-          <div id="admin-stat-revenue" class="text-xl sm:text-2xl font-extrabold text-slate-900">0 FCFA</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
-            <span>Commandes</span>
-            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600"></i>
-          </div>
-          <div id="admin-stat-orders" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
-            <span>Catalogue</span>
-            <i data-lucide="book" class="w-4 h-4 text-amber-600"></i>
-          </div>
-          <div id="admin-stat-books" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
-            <span>Répartition</span>
-            <i data-lucide="pie-chart" class="w-4 h-4 text-purple-600"></i>
-          </div>
-          <div id="admin-stat-digital-share" class="text-xs sm:text-sm font-bold text-slate-900">Aucune vente enregistrée</div>
-        </div>
+      <!-- VENTES -->
+      <div class="admin-grid">
+        <section class="admin-panel" aria-labelledby="admin-chart-title">
+          <header class="admin-panel-head">
+            <h2 id="admin-chart-title"><i data-lucide="trending-up" class="w-4 h-4" aria-hidden="true"></i> Ventes des 6 derniers mois</h2>
+            <span id="admin-chart-total" class="admin-chip">0 FCFA</span>
+          </header>
+          <div id="admin-sales-chart" class="sales-chart" role="img" aria-label="Chiffre d'affaires des six derniers mois"></div>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="admin-top-title">
+          <header class="admin-panel-head">
+            <h2 id="admin-top-title"><i data-lucide="award" class="w-4 h-4" aria-hidden="true"></i> Meilleures ventes</h2>
+          </header>
+          <ol id="admin-top-books" class="top-books"></ol>
+        </section>
       </div>
 
-      <!-- SECTION 1 : MODIFICATION DU COMPTE ADMINISTRATEUR NOEL MAGBI (MOT DE PASSE MASQUÉ) -->
-      <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-amber-100 bg-amber-50/50 flex items-center justify-between">
+      <!-- COMMANDES -->
+      <section class="admin-panel" aria-labelledby="admin-orders-title">
+        <header class="admin-panel-head admin-panel-head--wrap">
           <div>
-            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-              <i data-lucide="user-cog" class="w-5 h-5 text-amber-600"></i> Paramètres de Mon Compte Administrateur
-            </h3>
-            <p class="text-xs text-slate-600 mt-0.5">Vos identifiants sont strictement confidentiels et protégés</p>
+            <h2 id="admin-orders-title"><i data-lucide="inbox" class="w-4 h-4" aria-hidden="true"></i> Commandes</h2>
+            <p class="admin-panel-sub">Confirmez les paiements, suivez les livraisons et transmettez les e-books.</p>
           </div>
-          <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-lg">Accès Sécurisé</span>
-        </div>
-
-        <form id="admin-profile-form" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div>
-            <label for="adm-prof-name" class="block font-semibold text-slate-700 mb-1">Nom complet</label>
-            <input type="text" id="adm-prof-name" autocomplete="name" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
-          </div>
-          <div>
-            <label for="adm-prof-email" class="block font-semibold text-slate-700 mb-1">Email administrateur</label>
-            <input type="email" id="adm-prof-email" autocomplete="email" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
-          </div>
-          <div>
-            <label for="adm-prof-phone" class="block font-semibold text-slate-700 mb-1">Téléphone / WhatsApp</label>
-            <input type="tel" id="adm-prof-phone" autocomplete="tel" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
-          </div>
-          <div>
-            <label for="adm-prof-current-pass" class="block font-semibold text-slate-700 mb-1">Mot de passe actuel</label>
-            <input type="password" id="adm-prof-current-pass" autocomplete="current-password" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-mono" placeholder="Requis pour le changer" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="adm-prof-pass" class="block font-semibold text-slate-700 mb-1">Nouveau mot de passe</label>
-            <div class="relative">
-              <input type="password" id="adm-prof-pass" autocomplete="new-password" class="w-full px-3 py-2 pr-10 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold text-amber-800" placeholder="Laisser vide pour conserver" />
-              <button type="button" data-toggle-password="adm-prof-pass" class="absolute inset-y-0 right-2 px-2 text-slate-500 hover:text-slate-800" aria-label="Afficher le mot de passe" aria-pressed="false">
-                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
-              </button>
-            </div>
-            <p class="text-[10px] text-slate-500 mt-1">8 caractères minimum avec majuscule, minuscule et chiffre. Stockage haché uniquement.</p>
-          </div>
-          <div class="sm:col-span-2 flex items-end justify-end">
-            <button type="submit" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs shadow-md flex items-center gap-2 transition">
-              <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Enregistrer les modifications
+          <div class="admin-toolbar">
+            <label class="sr-only" for="admin-orders-search">Rechercher une commande</label>
+            <input type="search" id="admin-orders-search" class="admin-input" placeholder="N°, client, email…" autocomplete="off" />
+            <label class="sr-only" for="admin-orders-status">Filtrer par statut</label>
+            <select id="admin-orders-status" class="admin-input admin-select">
+              <option value="all">Tous les statuts</option>
+              <option value="pending">En attente</option>
+              <option value="paid">Payées</option>
+              <option value="cancelled">Annulées</option>
+            </select>
+            <button type="button" id="admin-orders-export-btn" class="admin-btn admin-btn--small">
+              <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> CSV
             </button>
+            <span id="admin-orders-count" class="admin-chip">0</span>
           </div>
-        </form>
-      </div>
+        </header>
 
-      <!-- SECTION 2 : COMMANDES CLIENTS & ENVOI EBOOK PAR EMAIL -->
-      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-emerald-50/40">
-          <div>
-            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-              <i data-lucide="inbox" class="w-5 h-5 text-emerald-700"></i> Commandes Passées par les Clients
-            </h3>
-            <p class="text-xs text-slate-600 mt-0.5">Consultez les commandes et transmettez le livre directement par email au client</p>
-          </div>
-          <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg">Synchronisé</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
             <thead>
-              <tr class="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase border-b border-slate-200">
-                <th class="py-3 px-4">N° Commande</th>
-                <th class="py-3 px-4">Date</th>
-                <th class="py-3 px-4">Client (Nom, Âge, Email, Tel)</th>
-                <th class="py-3 px-4">Montant</th>
-                <th class="py-3 px-4">Paiement</th>
-                <th class="py-3 px-4">Expédition E-book / Colis</th>
+              <tr>
+                <th scope="col">N° Commande</th>
+                <th scope="col">Date</th>
+                <th scope="col">Client</th>
+                <th scope="col">Articles</th>
+                <th scope="col">Montant</th>
+                <th scope="col">Paiement</th>
+                <th scope="col">Livraison</th>
+                <th scope="col" class="text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="admin-orders-table-body"></tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      <!-- SECTION 3 : GESTION DU CATALOGUE AVEC FICHIERS 1 GO -->
-      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-            <i data-lucide="layers" class="w-5 h-5 text-emerald-600"></i> Livres en Vente & Fichiers Associés
-          </h3>
-          <span class="text-xs text-slate-500">Formats supportés jusqu'à 1 Go : PDF, EPUB, MOBI, AUDIO MP3</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+      <!-- CLIENTS -->
+      <section class="admin-panel" aria-labelledby="admin-clients-title">
+        <header class="admin-panel-head admin-panel-head--wrap">
+          <div>
+            <h2 id="admin-clients-title"><i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i> Clients</h2>
+            <p class="admin-panel-sub">Comptes créés sur cet appareil, commandes et montants dépensés.</p>
+          </div>
+          <div class="admin-toolbar">
+            <label class="sr-only" for="admin-clients-search">Rechercher un client</label>
+            <input type="search" id="admin-clients-search" class="admin-input" placeholder="Nom, email, téléphone…" autocomplete="off" />
+            <button type="button" id="admin-clients-export-btn" class="admin-btn admin-btn--small">
+              <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> CSV
+            </button>
+            <span id="admin-clients-count" class="admin-chip">0</span>
+          </div>
+        </header>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
             <thead>
-              <tr class="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase border-b border-slate-200">
-                <th class="py-3 px-4">Livre & Fichier</th>
-                <th class="py-3 px-4">Catégorie</th>
-                <th class="py-3 px-4">Origine</th>
-                <th class="py-3 px-4">Prix (FCFA)</th>
-                <th class="py-3 px-4">Stock Papier</th>
-                <th class="py-3 px-4 text-right">Actions</th>
+              <tr>
+                <th scope="col">Client</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Inscrit le</th>
+                <th scope="col">Commandes</th>
+                <th scope="col">Dépensé</th>
+                <th scope="col" class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-clients-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CATALOGUE -->
+      <section class="admin-panel" aria-labelledby="admin-books-title">
+        <header class="admin-panel-head admin-panel-head--wrap">
+          <div>
+            <h2 id="admin-books-title"><i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i> Livres &amp; stocks</h2>
+            <p class="admin-panel-sub">Ajoutez, modifiez ou retirez un ouvrage ; ajustez le stock papier et les fichiers PDF/EPUB.</p>
+          </div>
+          <div class="admin-toolbar">
+            <label class="sr-only" for="admin-books-search">Rechercher un livre</label>
+            <input type="search" id="admin-books-search" class="admin-input" placeholder="Titre, auteur, ISBN…" autocomplete="off" />
+            <label class="admin-check">
+              <input type="checkbox" id="admin-books-lowstock" /> Stock faible
+            </label>
+            <span id="admin-books-count" class="admin-chip">0</span>
+          </div>
+        </header>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Livre &amp; fichier</th>
+                <th scope="col">Prix (FCFA)</th>
+                <th scope="col">Stock papier</th>
+                <th scope="col" class="text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="admin-books-table-body"></tbody>
           </table>
         </div>
-      </div>
+      </section>
+
+      <!-- PROFIL ADMINISTRATEUR -->
+      <section class="admin-panel" aria-labelledby="admin-profile-title">
+        <header class="admin-panel-head">
+          <div>
+            <h2 id="admin-profile-title"><i data-lucide="user-cog" class="w-4 h-4" aria-hidden="true"></i> Mon compte administrateur</h2>
+            <p class="admin-panel-sub">Identifiants protégés : le mot de passe n'est jamais affiché ni stocké en clair.</p>
+          </div>
+          <span class="admin-chip admin-chip--amber">Accès sécurisé</span>
+        </header>
+
+        <form id="admin-profile-form" class="admin-profile-form">
+          <div class="admin-field">
+            <label for="adm-prof-name">Nom complet</label>
+            <input type="text" id="adm-prof-name" autocomplete="name" />
+          </div>
+          <div class="admin-field">
+            <label for="adm-prof-email">Email administrateur</label>
+            <input type="email" id="adm-prof-email" autocomplete="email" />
+          </div>
+          <div class="admin-field">
+            <label for="adm-prof-phone">Téléphone / WhatsApp</label>
+            <input type="tel" id="adm-prof-phone" autocomplete="tel" />
+          </div>
+          <div class="admin-field">
+            <label for="adm-prof-current-pass">Mot de passe actuel</label>
+            <input type="password" id="adm-prof-current-pass" autocomplete="current-password" placeholder="Requis pour le changer" />
+          </div>
+          <div class="admin-field admin-field--wide">
+            <label for="adm-prof-pass">Nouveau mot de passe</label>
+            <div class="admin-pass-row">
+              <input type="password" id="adm-prof-pass" autocomplete="new-password" placeholder="Laisser vide pour conserver" />
+              <button type="button" data-toggle-password="adm-prof-pass" class="admin-icon-btn" aria-label="Afficher le mot de passe" aria-pressed="false">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p class="admin-hint">8 caractères minimum avec majuscule, minuscule et chiffre. Stockage haché uniquement.</p>
+          </div>
+          <div class="admin-field admin-field--actions">
+            <button type="submit" class="admin-btn admin-btn--primary">
+              <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Enregistrer
+            </button>
+          </div>
+        </form>
+      </section>
 
     </section>
-
   </main>
 
   <!-- ==================================================================== -->
@@ -706,12 +784,12 @@
             <i data-lucide="file-up" class="w-8 h-8 text-emerald-600 mx-auto"></i>
             <div>
               <p class="font-bold text-slate-800 text-sm">Sélectionnez le fichier de l'e-book (jusqu'à 1 Go)</p>
-              <p class="text-[11px] text-slate-500">Formats acceptés : PDF, EPUB, MOBI, MP3 (livre audio), ZIP</p>
-              <p class="text-[10px] text-slate-500 mt-1">Le fichier est référencé dans le catalogue et reste sur cet appareil : joignez-le manuellement lors de l'envoi au client.</p>
+              <p class="text-[11px] text-slate-500">Formats acceptés : PDF, EPUB, MOBI, MP3 (livre audio), ZIP — 1 Go maximum</p>
+              <p class="text-[10px] text-slate-500 mt-1">Le fichier PDF/EPUB est importé dans ce navigateur : le client pourra le télécharger depuis sa bibliothèque sur cet appareil.</p>
             </div>
             <label class="inline-block px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold cursor-pointer transition shadow-sm">
               <i data-lucide="folder-open" class="w-4 h-4 inline-block mr-1"></i> Parcourir mes fichiers (1 Go max)
-              <input type="file" id="admin-file-upload" class="hidden" accept=".pdf,.epub,.mobi,.mp3,.zip,.rar" />
+              <input type="file" id="admin-file-upload" class="hidden" accept=".pdf,.epub,.mobi,.mp3,.zip" />
             </label>
           </div>
 
@@ -771,7 +849,7 @@
 
         <div>
           <label class="block font-semibold text-slate-700 mb-1">URL de la Couverture (Image)</label>
-          <input type="url" id="b-cover" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" placeholder="https://..." />
+          <input type="text" id="b-cover" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" placeholder="covers/mon-livre.svg ou https://…" />
         </div>
 
         <div class="grid grid-cols-3 gap-3">
@@ -858,6 +936,40 @@
         <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
       </button>
       <div id="book-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- MODALE DÉTAIL COMMANDE (ADMIN) -->
+  <div id="admin-order-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog" aria-modal="true" aria-labelledby="admin-order-modal-title" aria-hidden="true">
+    <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto animate-modal">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <h3 id="admin-order-modal-title" class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="receipt" class="w-5 h-5 text-emerald-400" aria-hidden="true"></i>
+          Commande <span id="admin-order-modal-ref" class="font-mono text-emerald-300"></span>
+        </h3>
+        <button type="button" id="admin-order-modal-close" class="text-slate-300 hover:text-white p-1" aria-label="Fermer le détail de la commande">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="admin-order-modal-content" class="p-6 max-h-[76vh] overflow-y-auto custom-scrollbar text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODALE DÉTAIL CLIENT (ADMIN) -->
+  <div id="admin-client-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog" aria-modal="true" aria-labelledby="admin-client-modal-title" aria-hidden="true">
+    <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden my-auto animate-modal">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <h3 id="admin-client-modal-title" class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="user" class="w-5 h-5 text-emerald-400" aria-hidden="true"></i>
+          <span id="admin-client-modal-name">Client</span>
+        </h3>
+        <button type="button" id="admin-client-modal-close" class="text-slate-300 hover:text-white p-1" aria-label="Fermer la fiche client">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="admin-client-modal-content" class="p-6 max-h-[76vh] overflow-y-auto custom-scrollbar text-sm"></div>
     </div>
   </div>
 
@@ -983,6 +1095,8 @@
 
   <script src="js/core/utils.js"></script>
   <script src="js/core/security.js"></script>
+  <script src="js/core/sales.js"></script>
+  <script src="js/core/ebook-store.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/books-data.js"></script>
   <script src="js/reader.js"></script>

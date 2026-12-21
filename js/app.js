@@ -96,6 +96,8 @@ const App = {
     UI.registerModal('book-detail-modal', { onClose: () => this.closeBookDetail() });
     UI.registerModal('admin-book-modal', { onClose: () => AdminModule.closeBookModal() });
     UI.registerModal('admin-email-modal', { onClose: () => AdminModule.closeEmailModal() });
+    UI.registerModal('admin-order-modal', { onClose: () => AdminModule.closeOrderModal() });
+    UI.registerModal('admin-client-modal', { onClose: () => AdminModule.closeClientModal() });
     UI.registerModal('reader-modal', { onClose: () => ReaderModule.close() });
     UI.registerModal('checkout-modal', { onClose: () => CheckoutModule.close() });
   },
@@ -155,7 +157,8 @@ const App = {
       digitalPrice,
       digitalFileName: U.sanitizeText(raw.digitalFileName, 255),
       digitalFileSizeFormatted: U.sanitizeText(raw.digitalFileSizeFormatted, 40),
-      digitalFormat: ['PDF', 'EPUB', 'MOBI', 'AUDIO'].includes(raw.digitalFormat) ? raw.digitalFormat : 'PDF',
+      digitalFileStored: Boolean(raw.digitalFileStored),
+      digitalFormat: ['PDF', 'EPUB', 'MOBI', 'MP3', 'AUDIO'].includes(raw.digitalFormat) ? raw.digitalFormat : 'PDF',
       isPhysical,
       physicalPrice,
       stockQuantity: U.clamp(Number(raw.stockQuantity) || 0, 0, 100000),
@@ -180,7 +183,8 @@ const App = {
       email,
       phone: U.normalizePhone(raw.phone) ? U.formatPhone(raw.phone) : '',
       age: U.isValidAge(raw.age) ? Number(raw.age) : null,
-      role: raw.role === 'admin' ? 'admin' : 'client'
+      role: raw.role === 'admin' ? 'admin' : 'client',
+      createdAt: raw.createdAt ? String(raw.createdAt) : ''
     };
 
     if (raw.hash && raw.salt) {
@@ -188,7 +192,6 @@ const App = {
       user.iterations = Number(raw.iterations) || 0;
       user.salt = String(raw.salt);
       user.hash = String(raw.hash);
-      if (raw.createdAt) user.createdAt = String(raw.createdAt);
     }
     return user;
   },
@@ -546,7 +549,8 @@ const App = {
         email: mail,
         phone: U.formatPhone(rawPhone),
         age: readerAge,
-        role: 'client'
+        role: 'client',
+        createdAt: new Date().toISOString()
       }, hashed);
 
       this.users.push(newUser);
@@ -1351,6 +1355,38 @@ const App = {
     }
   },
 
+  /** Télécharge le fichier importé par l'administrateur, sinon l'extrait gratuit. */
+  async downloadEbook(bookId) {
+    const book = this.getBookById(bookId);
+    const id = book ? book.id : U.sanitizeId(bookId);
+    if (!id) return;
+
+    try {
+      const record = window.MNEbooks ? await window.MNEbooks.get(id) : null;
+      if (record && record.blob) {
+        const url = URL.createObjectURL(record.blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = record.name || `${id}.${String(book && book.digitalFormat || 'PDF').toLowerCase()}`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        this.showToast('Téléchargement de votre e-book lancé.', 'success');
+        return;
+      }
+    } catch (error) {
+      // Stockage local indisponible : on propose l'extrait gratuit.
+    }
+
+    if (window.CheckoutModule && typeof CheckoutModule.downloadSample === 'function') {
+      CheckoutModule.downloadSample(id);
+      this.showToast("Fichier complet pas encore déposé : l'extrait gratuit a été téléchargé.", 'info');
+    } else {
+      this.showToast("Le fichier n'est pas encore disponible sur cet appareil.", 'error');
+    }
+  },
+
   renderLibrary() {
     const grid = document.getElementById('library-books-grid');
     const emptyState = document.getElementById('library-empty-state');
@@ -1380,8 +1416,8 @@ const App = {
             <i data-lucide="book-open" class="w-3.5 h-3.5" aria-hidden="true"></i> Lire
           </button>
           <button type="button" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"
-            onclick="CheckoutModule.downloadSample('${item.id}')">
-            <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> Extrait PDF
+            onclick="App.downloadEbook('${item.id}')">
+            <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> Télécharger
           </button>
         </div>
       `;

@@ -19,6 +19,8 @@ const ROOT = path.resolve(__dirname, '..');
 const SCRIPTS = [
   'js/core/utils.js',
   'js/core/security.js',
+  'js/core/sales.js',
+  'js/core/ebook-store.js',
   'js/ui.js',
   'js/books-data.js',
   'js/reader.js',
@@ -263,6 +265,90 @@ test('parcours complet de la boutique', { timeout: 60000 }, async () => {
   check(!window.document.getElementById('admin-book-modal').classList.contains('hidden'),
     'formulaire incomplet refusé');
   window.AdminModule.closeBookModal();
+
+  // Back-office : stocks, clients, paiements, fichiers et création de livre
+  const U = window.MNEUtils;
+  const firstOrder = App.orders[0];
+  check(firstOrder && window.document.getElementById('admin-orders-table-body').textContent.includes(firstOrder.id),
+    'commande réelle listée dans le back-office');
+  check(window.document.getElementById('admin-stat-pending').textContent === U.formatFCFA(firstOrder.total),
+    'revenus en attente calculés depuis les commandes');
+
+  window.AdminModule.setPaymentStatus(firstOrder.id, 'paid');
+  check(window.document.getElementById('admin-stat-revenue').textContent === U.formatFCFA(firstOrder.total),
+    'revenus confirmés mis à jour après paiement');
+  check(window.document.getElementById('admin-orders-table-body').textContent.includes('Payé'),
+    'statut de paiement affiché dans le tableau');
+
+  const stockBook = App.books.find((book) => book.isPhysical);
+  const initialStock = Number(stockBook.stockQuantity) || 0;
+  window.AdminModule.setStock(stockBook.id, initialStock + 4);
+  check(stockBook.stockQuantity === initialStock + 4, 'stock ajusté manuellement');
+  window.AdminModule.adjustStock(stockBook.id, -1);
+  check(stockBook.stockQuantity === initialStock + 3, 'boutons +/- du stock opérationnels');
+  window.AdminModule.setStock(stockBook.id, initialStock);
+  check(stockBook.stockQuantity === initialStock, 'stock remis à sa valeur initiale');
+
+  const clientAccount = App.users.find((user) => user.role === 'client');
+  window.AdminModule.renderClientsTable();
+  check(clientAccount && window.document.getElementById('admin-clients-table-body').textContent.includes(clientAccount.fullName),
+    'clients listés avec leurs commandes');
+  window.AdminModule.openClientModal(clientAccount.id);
+  check(!window.document.getElementById('admin-client-modal').classList.contains('hidden'),
+    'fiche client ouverte');
+  check(window.document.getElementById('admin-client-modal-content').textContent.includes(clientAccount.email),
+    'fiche client : email affiché');
+  window.AdminModule.closeClientModal();
+  check(window.document.getElementById('admin-client-modal').classList.contains('hidden'),
+    'fiche client fermée');
+
+  window.AdminModule.openOrderModal(firstOrder.id);
+  check(!window.document.getElementById('admin-order-modal').classList.contains('hidden'),
+    'détail de commande ouvert');
+  check(window.document.getElementById('admin-order-modal-content').textContent.includes(firstOrder.customer.name),
+    'détail de commande : client affiché');
+  window.AdminModule.closeOrderModal();
+
+  // Import de fichier : format refusé puis PDF accepté
+  window.AdminModule.handleSelectedFile({ name: 'virus.exe', size: 2048, type: 'application/x-msdownload' });
+  check(window.AdminModule.stagedFile === null, 'fichier non PDF/EPUB refusé');
+  window.AdminModule.handleSelectedFile({ name: 'mon-livre.pdf', size: 4096, type: 'application/pdf' });
+  check(window.AdminModule.stagedFile && window.AdminModule.stagedFile.name === 'mon-livre.pdf',
+    'fichier PDF accepté pour import');
+  check(!window.document.getElementById('admin-file-badge').classList.contains('hidden'),
+    'badge du fichier importé affiché');
+
+  // Création d'un livre complet
+  const booksBefore = App.books.length;
+  window.AdminModule.openBookModal();
+  window.document.getElementById('b-title').value = 'Livre de test administrateur';
+  window.document.getElementById('b-author').value = 'Awa Koné';
+  window.document.getElementById('b-cover').value = 'covers/mne-bk-001.svg';
+  window.document.getElementById('b-digital-price').value = '3000';
+  window.document.getElementById('b-physical-price').value = '7000';
+  window.document.getElementById('b-stock').value = '9';
+  window.document.getElementById('b-desc').value = 'Description de test suffisamment longue pour être acceptée.';
+  window.AdminModule.handleSelectedFile({ name: 'mon-livre.pdf', size: 4096, type: 'application/pdf' });
+  window.document.getElementById('admin-book-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 120));
+  const created = App.books.find((book) => book.title === 'Livre de test administrateur');
+  check(App.books.length === booksBefore + 1 && Boolean(created), 'livre ajouté au catalogue');
+  check(created.digitalFileName === 'mon-livre.pdf', 'référence du fichier PDF enregistrée');
+  check(created.digitalFileStored === false, 'stockage binaire indisponible signalé sans bloquer la création');
+  check(created.stockQuantity === 9 && created.physicalPrice === 7000, 'prix et stock du nouveau livre conservés');
+  check(window.document.getElementById('admin-book-modal').classList.contains('hidden'),
+    'formulaire refermé après création');
+
+  // Export CSV
+  window.AdminModule.exportOrders();
+  window.AdminModule.exportClients();
+  window.AdminModule.exportSales();
+
+  // Téléchargement client : repli sur l'extrait sans fichier importé
+  await App.downloadEbook('mne-bk-001');
+
+  window.AdminModule.deleteBook(created.id);
+  check(App.books.length === booksBefore, 'livre de test supprimé après vérification');
 
   window.AdminModule.openSendEmailModal(App.orders[0].id);
   check(!window.document.getElementById('admin-email-modal').classList.contains('hidden'),
