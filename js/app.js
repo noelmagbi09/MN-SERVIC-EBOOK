@@ -963,6 +963,9 @@ const App = {
 
     this.catalogueHasRendered = true;
 
+    const heroCount = document.getElementById('hero-books-count');
+    if (heroCount) heroCount.textContent = String(this.books.length);
+
     if (window.lucide) lucide.createIcons();
   },
 
