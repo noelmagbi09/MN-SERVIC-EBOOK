@@ -66,6 +66,18 @@
 - **Exports CSV** (commandes, clients, synthèse des ventes) compatibles Excel (séparateur `;`, UTF-8 BOM).
 - Modification du profil et du mot de passe administrateur (saisie actuelle + nouveau, stockage haché).
 
+### Compatibilité téléphone, tablette et ordinateur
+- **Téléphone (320–430 px)** : une seule colonne, barre de navigation basse avec cibles ≥ 44 px,
+  recherche pleine largeur, modales transformées en feuilles plein écran, champs à 16 px
+  (pas de zoom automatique iOS), marges protégées par les encoches (`safe-area-inset`).
+- **Tablette (600–1023 px)** : bannière sur deux colonnes dès 860 px, catalogue sur 2 à 3 colonnes,
+  pied de page sur 2 colonnes, navigation et recherche adaptées.
+- **Ordinateur (≥ 1024 px)** : en-tête complet (recherche intégrée + onglets de navigation),
+  catalogue jusqu'à 4 colonnes, largeur de contenu maîtrisée jusqu'aux grands écrans.
+- **Back-office** : les tableaux deviennent des cartes étiquetées sur téléphone, les contrôles de stock
+  et les actions restent accessibles au doigt.
+- Vérifications automatisées : `tests/responsive.test.js` (garde-fous de mise en page).
+
 ### Technique
 - PWA installable, service worker avec stratégies de cache par type de ressource et page hors-ligne.
 - Accessibilité : navigation clavier, piège de focus dans les modales, `aria-*`, lien d'évitement, contrastes revus, respect de `prefers-reduced-motion`.
