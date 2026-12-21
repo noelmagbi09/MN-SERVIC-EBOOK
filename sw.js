@@ -7,7 +7,7 @@
    - Appels API et requêtes non-GET : jamais mis en cache
    ============================================================================== */
 
-const CACHE_VERSION = 'mn-servic-ebook-v3';
+const CACHE_VERSION = 'mn-servic-ebook-v4';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -18,6 +18,8 @@ const PRECACHE_URLS = [
   './css/styles.css',
   './js/core/utils.js',
   './js/core/security.js',
+  './js/core/sales.js',
+  './js/core/ebook-store.js',
   './js/ui.js',
   './js/books-data.js',
   './js/reader.js',

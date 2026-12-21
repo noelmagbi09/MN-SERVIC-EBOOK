@@ -3,6 +3,29 @@
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.2.0] — 2026-12-21
+
+### ✨ Espace administrateur complet
+- **Tableau de bord** repensé : revenus confirmés, paiements en attente, commandes, panier moyen,
+  catalogue, répartition e-book / papier, graphique des six derniers mois et classement des meilleures ventes.
+- **Gestion des clients** : liste des comptes avec date d'inscription, commandes et total dépensé,
+  fiche détaillée, filtrage des commandes par client, suppression du compte et export CSV.
+- **Import réel de fichiers PDF/EPUB** (MOBI, MP3, ZIP également) : glisser-déposer, validation
+  d'extension et de taille (≤ 1 Go), stockage dans le navigateur via IndexedDB
+  (`js/core/ebook-store.js`) et bouton de téléchargement dans la bibliothèque du client.
+- **Gestion des commandes** : détail complet, confirmation ou annulation du paiement
+  (avec réintégration du stock papier), mise à jour de la livraison, recherche et filtres par statut.
+- **Gestion des stocks** : boutons « + / − », saisie directe et alerte de stock faible / rupture.
+- **Exports CSV** des commandes, des clients et de la synthèse des ventes (UTF-8 BOM, séparateur `;`).
+- Nouveaux styles autonomes du back-office (cartes, tableaux, graphique, formulaires) adaptés au mobile.
+- `js/core/sales.js` : module pur de statistiques, testé unitairement (9 tests supplémentaires).
+- Tests front-end : **47 tests** (dont scénarios clients, stocks, paiements, import de fichier et création de livre).
+
+### 🐛 Corrections
+- Les écouteurs du back-office ne sont plus doublés lorsque `App.init()` est rejoué.
+- La date d'inscription des clients est conservée pour tous les comptes (y compris migrés).
+- Le champ de couverture accepte désormais les chemins locaux (`covers/…`) en plus des URL HTTPS.
+
 ## [1.1.0] — 2026-12-21
 
 ### 🔐 Sécurité

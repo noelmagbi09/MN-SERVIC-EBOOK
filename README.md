@@ -50,11 +50,20 @@
 - Reçu de commande, notification WhatsApp à l'administrateur.
 
 ### Back-office administrateur (protégé)
-- Statistiques calculées à partir des **commandes réelles** (chiffre d'affaires, répartition e-book / papier).
-- Mise en ligne et modification d'ouvrages (prix FCFA, stock, description, extrait, couverture).
-- Préparation de fichiers e-book **jusqu'à 1 Go** (PDF, EPUB, MOBI, MP3, ZIP) avec contrôle d'extension et de taille.
-- Suivi des commandes : coordonnées client (nom, âge, email, téléphone), montant, moyen de paiement, statut de livraison.
-- Transmission de l'e-book par email depuis le back-office (message prérempli, fichier à joindre).
+- **Tableau de bord** : revenus confirmés, paiements en attente, nombre de commandes, panier moyen,
+  catalogue, répartition e-book / papier, graphique des ventes des 6 derniers mois et meilleures ventes.
+  Tous les chiffres proviennent des **commandes réelles** enregistrées (aucune donnée fictive).
+- **Livres** : ajout, modification et suppression avec recherche, filtre « stock faible »,
+  prix numériques et papier en FCFA, couverture, description et extrait.
+- **Import de fichiers PDF/EPUB** (aussi MOBI, MP3, ZIP) jusqu'à 1 Go : contrôle d'extension et de taille,
+  glisser-déposer, stockage dans le navigateur (IndexedDB) et téléchargement depuis la bibliothèque du client.
+- **Clients** : liste des comptes (inscription, coordonnées, commandes, total dépensé), fiche détaillée,
+  filtrage des commandes par client, suppression du compte et export CSV.
+- **Commandes** : recherche, filtre par statut, détail complet (articles, livraison, remise),
+  confirmation du paiement, annulation avec réintégration du stock, mise à jour de la livraison
+  et envoi de l'e-book par email (message prérempli, fichier à joindre).
+- **Stocks** : boutons « + / − » et saisie directe, alerte automatique en cas de stock faible ou de rupture.
+- **Exports CSV** (commandes, clients, synthèse des ventes) compatibles Excel (séparateur `;`, UTF-8 BOM).
 - Modification du profil et du mot de passe administrateur (saisie actuelle + nouveau, stockage haché).
 
 ### Technique
@@ -102,12 +111,14 @@ MN-SERVIC-EBOOK/
 ├── js/
 │   ├── core/utils.js           # Fonctions pures : échappement, FCFA, validation, panier
 │   ├── core/security.js        # Hachage PBKDF2 (WebCrypto + repli JS pur)
+│   ├── core/sales.js           # Statistiques de vente (revenus, séries, top ventes, stocks)
+│   ├── core/ebook-store.js     # Stockage local des fichiers PDF/EPUB (IndexedDB)
 │   ├── ui.js                   # Modales accessibles, focus, annonces lecteurs d'écran
 │   ├── books-data.js           # Catalogue & profil administrateur (sans mot de passe)
 │   ├── app.js                  # Contrôleur : comptes, catalogue, panier, favoris, onglets
 │   ├── checkout.js             # Tunnel de commande et calcul des totaux
 │   ├── reader.js               # Lecteur d'extraits et filigrane visuel
-│   └── admin.js                # Back-office (catalogue, commandes, profil)
+│   └── admin.js                # Back-office (livres, stocks, clients, commandes, exports)
 │
 ├── backend/                    # API Node.js / Express
 │   ├── server.js               # Application Express durcie
