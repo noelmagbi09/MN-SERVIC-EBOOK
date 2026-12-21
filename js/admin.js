@@ -334,7 +334,7 @@ const AdminModule = {
     if (!orders.length) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="8">
+          <td colspan="8" class="admin-empty-cell">
             <div class="admin-empty">
               <strong>Aucune commande pour le moment</strong>
               <span>${this.orders.length ? 'Aucun résultat avec ces filtres.' : 'Les commandes passées par vos clients apparaîtront ici automatiquement.'}</span>
@@ -351,20 +351,20 @@ const AdminModule = {
       const hasDigital = (order.items || []).some((item) => item.format !== 'PHYSICAL');
 
       tr.innerHTML = `
-        <td>
+        <td data-label="Commande">
           <button type="button" class="admin-link-btn font-mono" onclick="AdminModule.openOrderModal('${U.escapeHtml(order.id)}')">
             ${U.escapeHtml(order.id)}
           </button>
         </td>
-        <td class="whitespace-nowrap">${U.escapeHtml(order.date || '—')}</td>
-        <td>
+        <td data-label="Date" class="whitespace-nowrap">${U.escapeHtml(order.date || '—')}</td>
+        <td data-label="Client">
           <div class="font-semibold text-slate-800">${U.escapeHtml(order.customer && order.customer.name ? order.customer.name : 'Client')}</div>
           <div class="text-[11px] text-slate-500">${U.escapeHtml(order.customer && order.customer.email ? order.customer.email : '')}</div>
           <div class="text-[11px] text-slate-500">${U.escapeHtml(order.customer && order.customer.phone ? order.customer.phone : '')}</div>
         </td>
-        <td class="text-[11px] text-slate-600 max-w-[220px]">${U.escapeHtml(window.MNSales.itemsSummary(order, 2))}</td>
-        <td class="font-bold text-emerald-700 whitespace-nowrap">${U.formatFCFA(order.total)}</td>
-        <td>
+        <td data-label="Articles" class="text-[11px] text-slate-600 max-w-[220px]">${U.escapeHtml(window.MNSales.itemsSummary(order, 2))}</td>
+        <td data-label="Montant" class="font-bold text-emerald-700 whitespace-nowrap">${U.formatFCFA(order.total)}</td>
+        <td data-label="Paiement">
           <span class="admin-status admin-status--${statusClass}">${status === 'paid' ? 'Payé' : status === 'cancelled' ? 'Annulé' : 'En attente'}</span>
           <select class="admin-input admin-select admin-select--compact mt-1" aria-label="Statut du paiement ${U.escapeHtml(order.id)}"
             onchange="AdminModule.setPaymentStatus('${U.escapeHtml(order.id)}', this.value)">
@@ -373,7 +373,7 @@ const AdminModule = {
             <option value="cancelled" ${status === 'cancelled' ? 'selected' : ''}>Annulé</option>
           </select>
         </td>
-        <td>
+        <td data-label="Livraison">
           <select class="admin-input admin-select admin-select--compact" aria-label="Statut de livraison ${U.escapeHtml(order.id)}"
             onchange="AdminModule.updateShippingStatus('${U.escapeHtml(order.id)}', this.value)">
             ${['En préparation', 'Expédié', 'Livré', 'Numérique', 'Annulé'].map((option) => `
@@ -382,7 +382,7 @@ const AdminModule = {
           </select>
           ${order.paymentMethodLabel ? `<div class="text-[10px] text-slate-500 mt-1">${U.escapeHtml(order.paymentMethodLabel)}</div>` : ''}
         </td>
-        <td>
+        <td data-label="Actions">
           <div class="admin-row-actions">
             ${hasDigital ? (order.ebookSentByEmail
               ? '<span class="admin-status admin-status--paid" title="E-book envoyé par email">Envoyé</span>'
@@ -604,7 +604,7 @@ const AdminModule = {
     if (!clients.length) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="6">
+          <td colspan="6" class="admin-empty-cell">
             <div class="admin-empty">
               <strong>Aucun client pour le moment</strong>
               <span>${this.clients.length ? 'Aucun résultat avec cette recherche.' : 'Les comptes créés depuis « Créer un compte » apparaîtront ici.'}</span>
@@ -625,7 +625,7 @@ const AdminModule = {
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>
+        <td data-label="Client">
           <div class="flex items-center gap-2">
             <span class="inline-grid place-items-center w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-extrabold shrink-0">${U.escapeHtml(window.UI && UI.initials ? UI.initials(client.fullName) : 'C')}</span>
             <div class="min-w-0">
@@ -634,14 +634,14 @@ const AdminModule = {
             </div>
           </div>
         </td>
-        <td>
+        <td data-label="Contact">
           <div class="text-[11px] text-slate-600">${U.escapeHtml(client.email)}</div>
           <div class="text-[11px] text-slate-500">${U.escapeHtml(client.phone || '—')}</div>
         </td>
-        <td class="text-[11px] text-slate-600 whitespace-nowrap">${U.escapeHtml(createdLabel)}</td>
-        <td><strong>${orders.length}</strong> <span class="text-[11px] text-slate-500">(${paid.length} payée${paid.length > 1 ? 's' : ''})</span></td>
-        <td class="font-bold text-emerald-700 whitespace-nowrap">${U.formatFCFA(spent)}</td>
-        <td>
+        <td data-label="Inscrit le" class="text-[11px] text-slate-600 whitespace-nowrap">${U.escapeHtml(createdLabel)}</td>
+        <td data-label="Commandes"><strong>${orders.length}</strong> <span class="text-[11px] text-slate-500">(${paid.length} payée${paid.length > 1 ? 's' : ''})</span></td>
+        <td data-label="Dépensé" class="font-bold text-emerald-700 whitespace-nowrap">${U.formatFCFA(spent)}</td>
+        <td data-label="Actions">
           <div class="admin-row-actions">
             <button type="button" class="admin-icon-btn" title="Fiche client" aria-label="Voir la fiche de ${U.escapeHtml(client.fullName)}"
               onclick="AdminModule.openClientModal('${U.escapeHtml(client.id)}')">
@@ -789,7 +789,7 @@ const AdminModule = {
     if (!books.length) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="4">
+          <td colspan="4" class="admin-empty-cell">
             <div class="admin-empty">
               <strong>Aucun livre à afficher</strong>
               <span>${this.books.length ? 'Aucun résultat avec ces filtres.' : 'Utilisez « Nouveau livre » pour publier votre premier ouvrage.'}</span>
@@ -803,7 +803,7 @@ const AdminModule = {
       const state = window.MNSales.stockState(book);
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>
+        <td data-label="Livre">
           <div class="admin-book-cell">
             <img src="${U.escapeHtml(book.cover)}" alt="" />
             <div class="min-w-0">
@@ -819,13 +819,13 @@ const AdminModule = {
             </div>
           </div>
         </td>
-        <td>
+        <td data-label="Prix">
           <div class="admin-price">
             <span>E-book : ${book.digitalPrice ? U.formatFCFA(book.digitalPrice) : '—'}</span>
             <span class="is-paper">Papier : ${book.physicalPrice ? U.formatFCFA(book.physicalPrice) : '—'}</span>
           </div>
         </td>
-        <td>
+        <td data-label="Stock">
           ${book.isPhysical ? `
             <div class="stock-control">
               <button type="button" class="stock-btn" aria-label="Retirer un exemplaire de ${U.escapeHtml(book.title)}"
@@ -839,7 +839,7 @@ const AdminModule = {
             <span class="stock-note${state.level === 'low' ? ' is-low' : state.level === 'out' ? ' is-out' : ''}">${state.label}</span>
           ` : '<span class="text-[11px] text-slate-500">Numérique uniquement</span>'}
         </td>
-        <td>
+        <td data-label="Actions">
           <div class="admin-row-actions">
             ${book.digitalFileStored ? `
               <button type="button" class="admin-icon-btn" title="Télécharger le fichier" aria-label="Télécharger le fichier de ${U.escapeHtml(book.title)}"

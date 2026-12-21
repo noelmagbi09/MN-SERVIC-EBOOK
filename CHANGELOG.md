@@ -3,6 +3,25 @@
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.3.0] — 2026-12-21
+
+### 📱 Compatibilité multi-écrans
+- **Téléphone (320–430 px)** : barre de navigation basse harmonisée (cibles ≥ 44 px), recherche
+  pleine largeur, bannière et couvertures fluides, modales en feuilles plein écran avec défilement
+  interne (`dvh`), champs à 16 px pour éviter le zoom automatique d'iOS, marges `safe-area-inset`.
+- **Tablette (600–1023 px)** : bannière sur deux colonnes dès 860 px, catalogue 2–3 colonnes,
+  pied de page sur 2 colonnes, barre de navigation basse et recherche pleine largeur.
+- **Ordinateur (≥ 1024 px)** : recherche réintégrée à l'en-tête, en-tête compacté entre 1024 et
+  1279 px, catalogue jusqu'à 4 colonnes, butée de largeur à 1240 px sur très grand écran.
+- **Back-office** : tableaux transformés en cartes étiquetées (`data-label`) sous 760 px,
+  contrôles de stock et boutons d'action agrandis au doigt, indicateurs sur 2 colonnes.
+- Corrections : la navigation n'est plus inaccessible entre 768 et 1023 px, libellé « S'inscrire »
+  sur téléphone, suppression des doubles barres de défilement dans les formulaires longs.
+- `viewport-fit=cover` (encoches), `scroll-padding-top` pour l'en-tête collant, garde-fou
+  `overflow-x` et médias fluides.
+- Tests : **56 tests front-end**, dont `tests/responsive.test.js` (viewport, navigation, cibles
+  tactiles, champs 16 px, modales, tableaux en cartes, safe-area, grilles).
+
 ## [1.2.0] — 2026-12-21
 
 ### ✨ Espace administrateur complet

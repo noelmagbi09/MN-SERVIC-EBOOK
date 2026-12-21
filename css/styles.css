@@ -2138,3 +2138,459 @@ body.overflow-hidden {
   background: #ecfdf5;
   box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
 }
+
+/* ==========================================================================
+   ADAPTATION MULTI-ÉCRANS — TÉLÉPHONE / TABLETTE / ORDINATEUR
+   Approche mobile-first : les règles de base servent le téléphone, puis les
+   media queries élargissent la mise en page. Les zones tactiles font au moins
+   44 px, les champs 16 px (pas de zoom iOS) et les marges tiennent compte des
+   encoches (safe-area-inset).
+   ========================================================================== */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --touch-target: 44px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 6.5rem;
+}
+
+body {
+  padding-top: var(--safe-top);
+  /* Réserve la barre de navigation basse (téléphone et tablette). */
+  padding-bottom: calc(4.9rem + var(--safe-bottom));
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------ EN-TÊTE / NAV */
+#mobile-bottom-nav {
+  padding-bottom: calc(0.4rem + var(--safe-bottom));
+}
+
+.mobile-nav-btn {
+  min-width: 56px;
+  min-height: 46px;
+  border-radius: 0.75rem;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.mobile-nav-btn:active {
+  background: #ecfdf5;
+}
+
+#whatsapp-floating-btn {
+  bottom: calc(5.1rem + var(--safe-bottom));
+}
+
+.header-brand-text {
+  min-width: 0;
+}
+
+/* Téléphones étroits (iPhone SE, Galaxy A0x) : on garde la marque, on compacte. */
+@media (max-width: 429px) {
+  .header-brand-text {
+    display: none;
+  }
+
+  #header-auth-guest {
+    gap: 0.25rem;
+  }
+
+  #header-login-btn {
+    padding: 0.5rem 0.4rem;
+    font-size: 0.7rem;
+  }
+
+  #header-register-btn {
+    padding: 0.5rem 0.55rem;
+    font-size: 0.7rem;
+  }
+}
+
+/* Tablettes : recherche pleine largeur + barre de navigation basse. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  #header-user-name {
+    max-width: 110px;
+  }
+
+  .header-mobile-search {
+    padding-bottom: 0.85rem;
+  }
+}
+
+/* Ordinateur : en-tête compact, pas de barre basse. */
+@media (min-width: 1024px) {
+  body {
+    padding-bottom: 0;
+  }
+
+  #whatsapp-floating-btn {
+    bottom: 1.5rem;
+  }
+}
+
+/* --------------------------------------------------------- ZONES TACTILES */
+@media (pointer: coarse) {
+  .nav-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+
+  #header-cart-btn,
+  #cart-close-btn,
+  .admin-icon-btn,
+  .stock-btn {
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+
+  .admin-btn,
+  #cart-checkout-btn,
+  .payment-method-card {
+    min-height: var(--touch-target);
+  }
+
+  .stock-btn {
+    border-radius: 0.6rem;
+  }
+}
+
+/* --------------------------------------- CHAMPS : PAS DE ZOOM AUTOMATIQUE */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .admin-table .admin-select--compact,
+  .stock-input {
+    font-size: 16px;
+  }
+}
+
+/* ------------------------------------------------------------- MODALES */
+@media (max-width: 639px) {
+  #auth-modal,
+  #admin-setup-modal,
+  #admin-book-modal,
+  #admin-email-modal,
+  #book-detail-modal,
+  #admin-order-modal,
+  #admin-client-modal,
+  #checkout-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  #auth-modal > div,
+  #admin-setup-modal > div,
+  #admin-book-modal > div,
+  #admin-email-modal > div,
+  #book-detail-modal > div,
+  #admin-order-modal > div,
+  #admin-client-modal > div,
+  #checkout-modal > div {
+    margin: 0;
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 1.25rem 1.25rem 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: var(--safe-bottom);
+  }
+
+  #reader-modal {
+    padding: 0;
+  }
+}
+
+@supports (height: 100dvh) {
+  #reader-modal > div {
+    height: 94dvh;
+  }
+}
+
+/* -------------------------------------------------------- PANIER / FOOTER */
+#cart-drawer {
+  max-width: 100vw;
+}
+
+#cart-drawer-footer {
+  padding-bottom: calc(1.25rem + var(--safe-bottom));
+}
+
+/* Largeur maximale confortable sur grand écran. */
+@media (min-width: 1440px) {
+  .hero-inner,
+  .catalogue {
+    max-width: 1240px;
+  }
+}
+
+/* Bannière : deux colonnes dès 860 px (tablettes paysage). */
+@media (min-width: 860px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  .hero-copy {
+    text-align: left;
+  }
+
+  .hero-lead {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-stack {
+    width: min(100%, 260px);
+    height: 270px;
+  }
+
+  .hero-title {
+    font-size: clamp(1.75rem, 8.5vw, 2.1rem);
+  }
+}
+
+/* --------------------------------------------- TABLEAUX ADMIN EN CARTES */
+@media (max-width: 760px) {
+  .admin-table {
+    min-width: 0;
+  }
+
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table tbody {
+    padding: 0.5rem 0.65rem 0.75rem;
+  }
+
+  .admin-table tbody tr {
+    margin-bottom: 0.65rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #e6ebf1;
+    border-radius: 0.9rem;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .admin-table tbody tr:hover {
+    background: #ffffff;
+  }
+
+  .admin-table tbody td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px dashed #eef2f6;
+  }
+
+  .admin-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 38%;
+    max-width: 38%;
+    padding-top: 0.15rem;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+
+  .admin-table tbody td[colspan] {
+    display: block;
+  }
+
+  .admin-table tbody td[colspan]::before,
+  .admin-table tbody td.admin-empty-cell::before {
+    content: none;
+  }
+
+  .admin-table tbody td[data-label="Actions"] {
+    align-items: center;
+  }
+
+  .admin-table .admin-row-actions {
+    flex: 1;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .admin-table .admin-select {
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .admin-book-cell img {
+    width: 2.2rem;
+    height: 3.2rem;
+  }
+
+  .admin-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.65rem;
+  }
+
+  .admin-kpi {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .admin-kpi strong {
+    font-size: 1.1rem;
+  }
+
+  .admin-toolbar {
+    width: 100%;
+  }
+
+  .admin-toolbar .admin-input,
+  .admin-toolbar .admin-check {
+    flex: 1 1 100%;
+  }
+
+  .admin-panel-head {
+    gap: 0.5rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .admin-hero {
+    padding: 1.15rem 1rem;
+  }
+
+  .admin-hero-actions {
+    width: 100%;
+  }
+
+  .admin-hero-actions .admin-btn {
+    flex: 1 1 100%;
+  }
+
+  .admin-profile-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.9rem;
+  }
+
+  .admin-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .sales-chart {
+    padding: 0.9rem 0.75rem 0.75rem;
+    gap: 0.35rem;
+  }
+
+  .sales-bar-value {
+    font-size: 0.55rem;
+  }
+}
+
+/* Sur téléphone, la feuille modale est le seul conteneur qui défile :
+   on évite les doubles barres de défilement dans les formulaires longs. */
+@media (max-width: 639px) {
+  #admin-book-form,
+  #register-form,
+  #auth-modal form,
+  #admin-email-modal textarea {
+    max-height: none;
+  }
+
+  #admin-email-modal input,
+  #admin-email-modal textarea {
+    width: 100%;
+  }
+
+  #book-detail-modal .book-cover-3d {
+    max-width: 220px;
+    margin-inline: auto;
+  }
+}
+
+/* Ordinateurs portables (1024–1279 px) : en-tête compact pour éviter tout
+   débordement quand le back-office ajoute son onglet. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .header-brand-sub {
+    display: none;
+  }
+
+  header nav {
+    gap: 0.85rem;
+  }
+
+  .nav-tab-btn {
+    white-space: nowrap;
+  }
+
+  #header-auth-guest {
+    gap: 0.5rem;
+  }
+
+  #header-login-btn,
+  #header-register-btn {
+    padding-inline: 0.6rem;
+  }
+
+  #search-input {
+    min-width: 0;
+  }
+}
+
+/* Barre de recherche de la bannière : compacte sur petit téléphone. */
+@media (max-width: 480px) {
+  .hero-search {
+    padding: 0.3rem 0.3rem 0.3rem 0.75rem;
+    gap: 0.35rem;
+  }
+
+  .hero-search-input {
+    font-size: 16px;
+    padding: 0.6rem 0.2rem;
+  }
+
+  .hero-search-submit {
+    padding: 0.6rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .hero-chip {
+    padding: 0.45rem 0.7rem;
+    min-height: 40px;
+  }
+}
