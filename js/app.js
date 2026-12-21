@@ -765,14 +765,10 @@ const App = {
       const btn = document.createElement('button');
       btn.type = 'button';
       const isActive = this.selectedCategory === cat.id;
-      btn.className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 ${
-        isActive
-          ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/20'
-          : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-      }`;
+      btn.className = `category-pill${isActive ? ' is-active' : ''}`;
       btn.setAttribute('aria-pressed', String(isActive));
       btn.dataset.category = cat.id;
-      btn.innerHTML = `<i data-lucide="${esc(cat.icon)}" class="w-4 h-4" aria-hidden="true"></i> ${esc(cat.name)}`;
+      btn.innerHTML = `<i data-lucide="${esc(cat.icon)}" class="w-4 h-4" aria-hidden="true"></i> <span>${esc(cat.name)}</span>`;
       btn.addEventListener('click', () => {
         this.selectedCategory = cat.id;
         this.renderCategoryPills();
@@ -804,6 +800,56 @@ const App = {
     });
   },
 
+  /** Réinitialise recherche et filtres, puis revient au catalogue. */
+  resetFilters() {
+    this.searchQuery = '';
+    this.selectedCategory = 'all';
+    this.selectedOrigin = 'all';
+    this.selectedFormat = 'all';
+
+    ['hero-search-input', 'search-input', 'search-input-mobile'].forEach((id) => {
+      const field = document.getElementById(id);
+      if (field) field.value = '';
+    });
+
+    document.querySelectorAll('.filter-origin-btn').forEach((btn) => {
+      const isAll = btn.getAttribute('data-origin') === 'all';
+      btn.classList.toggle('is-active', isAll);
+      btn.setAttribute('aria-pressed', String(isAll));
+    });
+    document.querySelectorAll('.filter-format-btn').forEach((btn) => {
+      const isAll = btn.getAttribute('data-format') === 'all';
+      btn.classList.toggle('is-active', isAll);
+      btn.setAttribute('aria-pressed', String(isAll));
+    });
+
+    this.renderCategoryPills();
+    this.renderCatalogue();
+    this.scrollToCatalogue();
+    this.showToast('Filtres réinitialisés.', 'success');
+  },
+
+  /** Lance une recherche depuis la bannière et amène l'utilisateur au catalogue. */
+  searchFromHero(query) {
+    const value = String(query || '');
+    this.searchQuery = value;
+    ['hero-search-input', 'search-input', 'search-input-mobile'].forEach((id) => {
+      const field = document.getElementById(id);
+      if (field) field.value = value;
+    });
+    if (this.activeTab !== 'catalogue') this.switchTab('catalogue');
+    this.renderCatalogue();
+    this.scrollToCatalogue();
+  },
+
+  scrollToCatalogue() {
+    const section = document.getElementById('catalogue-section');
+    if (!section) return;
+    if (typeof section.scrollIntoView !== 'function') return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  },
+
   renderCatalogue() {
     const grid = document.getElementById('books-grid');
     const emptyState = document.getElementById('catalogue-empty-state');
@@ -821,95 +867,101 @@ const App = {
     }
     if (emptyState) emptyState.classList.add('hidden');
 
-    filtered.forEach((book) => {
+    filtered.forEach((book, index) => {
       const isWishlisted = this.wishlist.includes(book.id);
       const card = document.createElement('article');
-      card.className = 'bg-white rounded-2xl border border-slate-200/80 hover:border-emerald-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group';
+      card.className = 'book-card';
+      // L'animation d'apparition ne joue qu'au premier rendu : les recherches et
+      // les favoris ne doivent pas faire « clignoter » toute la grille.
+      if (this.catalogueHasRendered) card.classList.add('book-card--static');
+      card.style.setProperty('--card-index', String(index));
       card.setAttribute('aria-label', `${book.title} de ${book.author}`);
 
       const lowestPrice = book.isDigital ? book.digitalPrice : book.physicalPrice;
+      const formatLabel = book.isDigital && book.isPhysical
+        ? 'E-book & papier'
+        : book.isDigital ? 'E-book' : 'Papier';
 
       card.innerHTML = `
-        <div class="relative bg-slate-100 p-4 flex items-center justify-center overflow-hidden">
-          <div class="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
-            ${book.isDigital ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold badge-digital shadow-sm">E-BOOK</span>' : ''}
-            ${book.isPhysical ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold badge-physical shadow-sm">PAPIER</span>' : ''}
-            ${book.isBestseller ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-600 text-white shadow-sm">TOP VENTE</span>' : ''}
+        <div class="book-card-cover">
+          <div class="book-card-badges">
+            ${book.isDigital ? '<span class="book-badge book-badge--digital">E-book</span>' : ''}
+            ${book.isPhysical ? '<span class="book-badge book-badge--paper">Papier</span>' : ''}
+            ${book.isBestseller ? '<span class="book-badge book-badge--top">Top vente</span>' : ''}
           </div>
 
-          <button type="button" class="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/80 backdrop-blur-md text-slate-500 hover:text-rose-500 hover:bg-white shadow-sm transition"
+          <button type="button" class="book-card-wishlist${isWishlisted ? ' is-active' : ''}"
             onclick="App.toggleWishlist('${book.id}')"
             aria-label="${isWishlisted ? 'Retirer' : 'Ajouter'} ${esc(book.title)} ${isWishlisted ? 'des' : 'aux'} favoris"
             aria-pressed="${isWishlisted}">
-            <i data-lucide="heart" class="w-4 h-4 ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}" aria-hidden="true"></i>
+            <i data-lucide="heart" class="w-4 h-4" aria-hidden="true"></i>
           </button>
 
-          <button type="button" class="w-32 h-44 sm:w-36 sm:h-52 book-cover-3d rounded shadow-md overflow-hidden bg-slate-200"
-            onclick="App.openBookDetail('${book.id}')" aria-label="Voir le détail de ${esc(book.title)}">
-            <div class="book-spine-effect" aria-hidden="true"></div>
-            <img src="${esc(book.cover)}" alt="Couverture de ${esc(book.title)}"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+          <button type="button" class="book-cover-button" onclick="App.openBookDetail('${book.id}')"
+            aria-label="Voir le détail de ${esc(book.title)}">
+            <span class="book-cover-inner">
+              <img src="${esc(book.cover)}" alt="Couverture de ${esc(book.title)}" width="600" height="880"
+                class="book-cover-img" loading="lazy" decoding="async" />
+            </span>
           </button>
 
-          <button type="button" class="absolute bottom-3 inset-x-4 py-2 bg-slate-900/85 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl backdrop-blur-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all duration-300 flex items-center justify-center gap-1.5 shadow-lg"
-            onclick="ReaderModule.open(App.getBookById('${book.id}'))">
-            <i data-lucide="eye" class="w-3.5 h-3.5" aria-hidden="true"></i> Lire un extrait gratuit
+          <button type="button" class="book-card-preview" onclick="ReaderModule.open(App.getBookById('${book.id}'))">
+            <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Lire un extrait</span>
           </button>
         </div>
 
-        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-              <span class="font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">${esc(book.categoryName)}</span>
-              <span class="flex items-center gap-1 text-amber-600 font-bold">
-                <i data-lucide="star" class="w-3 h-3 fill-amber-400" aria-hidden="true"></i>
-                <span>${book.rating.toFixed(1)}/5</span>
-                <span class="text-slate-500 font-normal">(${book.reviewsCount})</span>
-              </span>
-            </div>
-
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base line-clamp-1 group-hover:text-emerald-700 transition cursor-pointer"
-              onclick="App.openBookDetail('${book.id}')">${esc(book.title)}</h3>
-            <p class="text-xs text-slate-500 italic mb-2">${esc(book.author)}</p>
-            <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed mb-4">${esc(book.description)}</p>
+        <div class="book-card-body">
+          <div class="book-card-meta">
+            <span class="book-card-category">${esc(book.categoryName)}</span>
+            <span class="book-card-rating" aria-label="Note ${book.rating.toFixed(1)} sur 5">
+              <i data-lucide="star" class="w-3 h-3" aria-hidden="true"></i>
+              <strong>${book.rating.toFixed(1)}</strong>
+              <small>(${book.reviewsCount})</small>
+            </span>
           </div>
 
-          <div class="pt-3 border-t border-slate-100">
-            <div class="flex items-baseline justify-between mb-3">
-              <div>
-                <span class="text-[10px] text-slate-600 block uppercase font-medium">À partir de</span>
-                <span class="text-base sm:text-lg font-extrabold text-emerald-700">${formatPrice(lowestPrice)}</span>
-              </div>
-              ${book.isPhysical ? `
-                <div class="text-right">
-                  <span class="text-[10px] text-amber-700 font-medium">Papier : ${formatPrice(book.physicalPrice)}</span>
-                  <span class="block text-[10px] ${book.stockQuantity > 0 ? 'text-slate-600' : 'text-rose-600 font-semibold'}">
-                    ${book.stockQuantity > 0 ? `Stock : ${book.stockQuantity}` : 'Rupture de stock'}
-                  </span>
-                </div>
-              ` : ''}
-            </div>
+          <h3 class="book-card-title" onclick="App.openBookDetail('${book.id}')">${esc(book.title)}</h3>
+          <p class="book-card-author">${esc(book.author)}</p>
+          <p class="book-card-desc">${esc(book.description)}</p>
 
-            <div class="grid grid-cols-2 gap-2">
-              ${book.isDigital ? `
-                <button type="button" class="py-2 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition"
-                  onclick="App.addToCart('${book.id}', 'DIGITAL')">
-                  <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i> E-Book
-                </button>
-              ` : ''}
-
-              ${book.isPhysical ? `
-                <button type="button" class="py-2 px-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition ${!book.isDigital ? 'col-span-2' : ''} ${book.stockQuantity <= 0 ? 'opacity-50 cursor-not-allowed' : ''}"
-                  onclick="App.addToCart('${book.id}', 'PHYSICAL')" ${book.stockQuantity <= 0 ? 'disabled' : ''}>
-                  <i data-lucide="truck" class="w-3.5 h-3.5" aria-hidden="true"></i> Papier
-                </button>
-              ` : ''}
+          <div class="book-card-footer">
+            <div class="book-card-price">
+              <span>À partir de</span>
+              <strong>${formatPrice(lowestPrice)}</strong>
             </div>
+            <div class="book-card-format">
+              <span>${formatLabel}</span>
+              ${book.isPhysical
+                ? `<small class="${book.stockQuantity > 0 ? '' : 'is-out'}">${book.stockQuantity > 0 ? `Stock : ${book.stockQuantity}` : 'Rupture de stock'}</small>`
+                : '<small>Téléchargement immédiat</small>'}
+            </div>
+          </div>
+
+          <div class="book-card-actions">
+            ${book.isDigital ? `
+              <button type="button" class="book-action book-action--digital" onclick="App.addToCart('${book.id}', 'DIGITAL')">
+                <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+                <span>E-book</span>
+                <strong>${formatPrice(book.digitalPrice)}</strong>
+              </button>
+            ` : ''}
+
+            ${book.isPhysical ? `
+              <button type="button" class="book-action book-action--paper${book.stockQuantity <= 0 ? ' is-disabled' : ''}"
+                onclick="App.addToCart('${book.id}', 'PHYSICAL')" ${book.stockQuantity <= 0 ? 'disabled' : ''}>
+                <i data-lucide="truck" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Papier</span>
+                <strong>${formatPrice(book.physicalPrice)}</strong>
+              </button>
+            ` : ''}
           </div>
         </div>
       `;
       grid.appendChild(card);
     });
+
+    this.catalogueHasRendered = true;
 
     if (window.lucide) lucide.createIcons();
   },
@@ -1488,54 +1540,75 @@ const App = {
       });
     });
 
-    // Recherche (desktop + mobile) avec debounce
+    // Recherche : champ de la bannière, barre du haut et champ mobile synchronisés
+    const SEARCH_FIELDS = ['hero-search-input', 'search-input', 'search-input-mobile'];
+
     const applySearch = U.debounce((value) => {
       this.searchQuery = value;
       this.renderCatalogue();
-    }, 180);
+    }, 160);
 
-    ['search-input', 'search-input-mobile'].forEach((id) => {
+    const syncSearchFields = (value, except) => {
+      SEARCH_FIELDS.forEach((id) => {
+        const field = document.getElementById(id);
+        if (field && field !== except && field.value !== value) field.value = value;
+      });
+    };
+
+    SEARCH_FIELDS.forEach((id) => {
       const input = document.getElementById(id);
       if (!input) return;
       input.addEventListener('input', (event) => {
         this.searchQuery = event.target.value;
-        // Synchronisation des deux champs
-        ['search-input', 'search-input-mobile'].forEach((otherId) => {
-          const other = document.getElementById(otherId);
-          if (other && other !== event.target) other.value = event.target.value;
-        });
+        syncSearchFields(event.target.value, event.target);
         applySearch(event.target.value);
       });
-    });
-
-    document.querySelectorAll('.filter-origin-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-origin-btn').forEach((other) => {
-          other.classList.remove('bg-emerald-800', 'text-white');
-          other.classList.add('bg-slate-100', 'text-slate-700');
-          other.setAttribute('aria-pressed', 'false');
-        });
-        btn.classList.remove('bg-slate-100', 'text-slate-700');
-        btn.classList.add('bg-emerald-800', 'text-white');
-        btn.setAttribute('aria-pressed', 'true');
-        this.selectedOrigin = btn.getAttribute('data-origin');
-        this.renderCatalogue();
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          this.searchFromHero(event.target.value);
+        }
       });
     });
 
-    document.querySelectorAll('.filter-format-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-format-btn').forEach((other) => {
-          other.classList.remove('bg-emerald-800', 'text-white');
-          other.classList.add('bg-slate-100', 'text-slate-700');
-          other.setAttribute('aria-pressed', 'false');
-        });
-        btn.classList.remove('bg-slate-100', 'text-slate-700');
-        btn.classList.add('bg-emerald-800', 'text-white');
-        btn.setAttribute('aria-pressed', 'true');
-        this.selectedFormat = btn.getAttribute('data-format');
-        this.renderCatalogue();
+    const heroForm = document.getElementById('hero-search-form');
+    if (heroForm) {
+      heroForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const field = document.getElementById('hero-search-input');
+        this.searchFromHero(field ? field.value : '');
       });
+    }
+
+    document.querySelectorAll('[data-hero-query]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const value = chip.getAttribute('data-hero-query') || '';
+        syncSearchFields(value, null);
+        this.searchFromHero(value);
+      });
+    });
+
+    const bindFilterGroup = (selector, attribute, apply) => {
+      const buttons = document.querySelectorAll(selector);
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((other) => {
+            other.classList.remove('is-active');
+            other.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-pressed', 'true');
+          apply.call(this, btn.getAttribute(attribute));
+          this.renderCatalogue();
+        });
+      });
+    };
+
+    bindFilterGroup('.filter-origin-btn', 'data-origin', (value) => {
+      this.selectedOrigin = value;
+    });
+    bindFilterGroup('.filter-format-btn', 'data-format', (value) => {
+      this.selectedFormat = value;
     });
 
     on('book-detail-close-btn', 'click', () => this.closeBookDetail());

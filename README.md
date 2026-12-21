@@ -32,6 +32,8 @@
 
 ### Boutique client
 - Catalogue de 12 ouvrages (littérature africaine, européenne, BD, santé, cuisine, formation, dictionnaires, spiritualité).
+- Couvertures vectorielles locales (`covers/*.svg`) : nettes à toutes les tailles, uniformes et disponibles hors connexion.
+- Bannière d'accueil avec recherche instantanée, suggestions et composition de couvertures animée au survol.
 - Recherche instantanée (titre, auteur, ISBN) et filtres par catégorie, origine et format.
 - Fiche produit complète : couverture 3D, résumé, notes, ISBN, éditeur, nombre de pages.
 - **Extrait gratuit** consultable dans un lecteur intégré (thème clair / sépia / sombre, taille de police).
@@ -54,7 +56,7 @@
 - Accessibilité : navigation clavier, piège de focus dans les modales, `aria-*`, lien d'évitement, contrastes revus, respect de `prefers-reduced-motion`.
 - Sécurité front-end : échappement HTML systématique, identifiants validés, validation des données saisies, limitation des tentatives de connexion.
 - API Node.js : JWT, bcrypt, limitation de débit, validation stricte, liens de téléchargement signés (HMAC), filigrane PDF par acheteur, webhooks de paiement vérifiés.
-- 57 tests automatisés (`node:test` : 37 front-end dont un parcours complet dans jsdom, 20 API), CI GitHub Actions, contrôle qualité sans dépendance.
+- 58 tests automatisés (`node:test` : 38 front-end dont un parcours complet dans jsdom, 20 API), CI GitHub Actions, contrôle qualité sans dépendance.
 
 ---
 
@@ -113,11 +115,13 @@ MN-SERVIC-EBOOK/
 │
 ├── database/
 │   └── schema.sql              # Schéma SQL PostgreSQL/MySQL
+├── covers/                     # Couvertures vectorielles des livres (générées)
 ├── icons/                      # Icônes PWA générées localement
 ├── tests/                      # Tests front-end + parcours complet dans jsdom
 ├── tools/
 │   ├── serve.js                # Serveur statique de développement (zéro dépendance)
 │   ├── check.js                # Contrôle qualité du dépôt
+│   ├── make-covers.js          # Génération des couvertures SVG
 │   ├── make-icons.js           # Génération des icônes PNG
 │   └── export-catalog.js       # Génère backend/catalog.json depuis le catalogue
 ├── .github/workflows/ci.yml    # Intégration continue
@@ -171,6 +175,7 @@ npm run backend:start        # API sur http://localhost:5000
 | `npm run check` | `lint` + `test` |
 | `npm run catalog` | Régénère `backend/catalog.json` depuis le catalogue |
 | `npm run icons` | Régénère les icônes PWA |
+| `npm run covers` | Régénère les couvertures des livres (`covers/*.svg`) |
 | `npm run backend:start` | Démarre l'API Express |
 | `npm run test:backend` | Tests de l'API (catalogue, sécurité, validation) |
 | `npm run test:all` | Tests front-end puis API |

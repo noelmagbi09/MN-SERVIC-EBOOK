@@ -72,9 +72,15 @@ test('couvre un format numérique reconnu', () => {
   });
 });
 
-test('couvertures sécurisées (https)', () => {
+test('couvertures locales présentes et sûres', () => {
   books.forEach((book) => {
-    assert.match(book.cover, /^https:\/\//, `couverture non sécurisée : ${book.id}`);
+    assert.match(book.cover, /^(https:\/\/|covers\/[a-z0-9-]+\.svg$)/i, `couverture non autorisée : ${book.id}`);
+    if (book.cover.startsWith('covers/')) {
+      assert.ok(
+        fs.existsSync(path.join(__dirname, '..', book.cover)),
+        `fichier de couverture manquant : ${book.cover}`
+      );
+    }
   });
 });
 

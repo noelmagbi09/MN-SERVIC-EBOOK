@@ -7,7 +7,7 @@
    - Appels API et requêtes non-GET : jamais mis en cache
    ============================================================================== */
 
-const CACHE_VERSION = 'mn-servic-ebook-v2';
+const CACHE_VERSION = 'mn-servic-ebook-v3';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -28,7 +28,20 @@ const PRECACHE_URLS = [
   './icons/favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon-180.png'
+  './icons/apple-touch-icon-180.png',
+  './covers/default.svg',
+  './covers/mne-bk-001.svg',
+  './covers/mne-bk-002.svg',
+  './covers/mne-bk-003.svg',
+  './covers/mne-bk-004.svg',
+  './covers/mne-bk-005.svg',
+  './covers/mne-bk-006.svg',
+  './covers/mne-bk-007.svg',
+  './covers/mne-bk-008.svg',
+  './covers/mne-bk-009.svg',
+  './covers/mne-bk-010.svg',
+  './covers/mne-bk-011.svg',
+  './covers/mne-bk-012.svg',
 ];
 
 const CDN_HOSTS = [

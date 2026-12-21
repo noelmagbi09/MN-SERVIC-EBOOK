@@ -36,6 +36,17 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
   limitation de débit, validation des entrées, arrêt propre du serveur.
 - Documentation : README réécrit, `SECURITY.md`, `CONTRIBUTING.md`, `LICENSE`, `.gitignore`, `.editorconfig`.
 
+### 🎨 Interface
+- Bannière d'accueil repensée : dégradé et halos, titre éditorial, statistiques, suggestions de recherche
+  et composition de trois couvertures avec effets de survol discrets.
+- Barre de recherche principale bien visible (raccourci Entrée, synchronisée avec les champs du haut
+  et du mobile) et bouton de réinitialisation des filtres.
+- Couvertures vectorielles générées (`covers/*.svg`) : même cadrage, même netteté, aucune dépendance
+  à un CDN d'images, disponibles hors connexion.
+- Cartes de livres retravaillées : hiérarchie typographique, prix et formats lisibles, badges,
+  révélation « Lire un extrait », légère élévation et zoom de couverture au survol.
+- Espacements et largeurs de contenu harmonisés, grille adaptative de 1 à 4 colonnes.
+
 ### 🐛 Corrections
 - **Le mot de passe administrateur n'est plus réinitialisé** à chaque chargement de l'application.
 - Le formulaire de profil ne préremplit plus le mot de passe.

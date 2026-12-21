@@ -212,85 +212,120 @@
     <!-- VUE 1 : CATALOGUE CLIENT -->
     <section id="view-catalogue" class="space-y-8">
       
-      <!-- HERO BANNER -->
-      <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 text-white py-10 sm:py-14 px-4 sm:px-6 relative overflow-hidden">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
-          <div class="md:col-span-7 space-y-4 text-center md:text-left">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-400/30">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i> Boutique Officielle MN SERVIC EBOOK
-            </span>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight font-serif-book">
-              Découvrez, lisez et commandez.<br>
-              <span class="text-amber-400">Livres Numériques & Papier.</span>
-            </h1>
-            <p class="text-sm text-emerald-100 max-w-xl leading-relaxed">
-              Consultez notre sélection d'ouvrages africains et internationaux. L'administrateur vous transmet votre exemplaire officiel dès validation de votre commande.
+      <!-- BANNIÈRE D'ACCUEIL -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-glow hero-glow--one" aria-hidden="true"></div>
+        <div class="hero-glow hero-glow--two" aria-hidden="true"></div>
+
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">
+              <span class="hero-pulse" aria-hidden="true"></span>
+              Librairie hybride · Abidjan, Côte d'Ivoire
             </p>
-            <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-3">
-              <a href="#catalogue-section" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
-                <i data-lucide="book-open" class="w-4 h-4"></i> Voir tous les Livres
-              </a>
-              <button onclick="App.openAuthModal('login')" class="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-semibold text-xs sm:text-sm backdrop-blur-md transition flex items-center gap-2 border border-white/20">
-                <i data-lucide="user-check" class="w-4 h-4 text-emerald-300"></i> Espace Membres / Connexion
-              </button>
+
+            <h1 id="hero-title" class="hero-title">
+              Des livres qui vous ressemblent,
+              <span class="hero-title-accent">en numérique comme en papier.</span>
+            </h1>
+
+            <p class="hero-lead">
+              Littérature africaine, essais, BD, santé et formation : douze ouvrages choisis
+              pour lire, apprendre et transmettre. Payez en Mobile Money et recevez votre
+              e-book immédiatement, ou votre exemplaire papier à Abidjan.
+            </p>
+
+            <form class="hero-search" id="hero-search-form" role="search">
+              <label class="sr-only" for="hero-search-input">Rechercher un livre par titre, auteur ou ISBN</label>
+              <span class="hero-search-icon" aria-hidden="true">
+                <i data-lucide="search" class="w-5 h-5"></i>
+              </span>
+              <input
+                type="search"
+                id="hero-search-input"
+                class="hero-search-input"
+                name="q"
+                placeholder="Rechercher un titre, un auteur, un ISBN…"
+                autocomplete="off"
+              />
+              <button type="submit" class="hero-search-submit">Rechercher</button>
+            </form>
+
+            <div class="hero-suggestions">
+              <span class="hero-suggestions-label">Suggestions</span>
+              <button type="button" class="hero-chip" data-hero-query="Kourouma">Kourouma</button>
+              <button type="button" class="hero-chip" data-hero-query="Aya de Yopougon">Aya de Yopougon</button>
+              <button type="button" class="hero-chip" data-hero-query="plantes">Plantes médicinales</button>
             </div>
+
+            <ul class="hero-stats">
+              <li><strong>12</strong><span>ouvrages</span></li>
+              <li><strong>−15 %</strong><span>pack hybride</span></li>
+              <li><strong>6</strong><span>moyens de paiement</span></li>
+            </ul>
           </div>
 
-          <div class="md:col-span-5 flex justify-center items-center gap-4">
-            <div class="w-32 sm:w-40 h-48 sm:h-60 rounded-lg book-cover-3d shadow-2xl overflow-hidden -rotate-6 transform hover:rotate-0 transition duration-300">
-              <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600" class="w-full h-full object-cover" alt="Couverture : Les Soleils des Indépendances d’Ahmadou Kourouma" />
-            </div>
-            <div class="w-36 sm:w-44 h-52 sm:h-64 rounded-lg book-cover-3d shadow-2xl overflow-hidden rotate-6 transform hover:rotate-0 transition duration-300 z-10">
-              <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600" class="w-full h-full object-cover" alt="Couverture : Une si longue lettre de Mariama Bâ" />
+          <div class="hero-visual" aria-hidden="true">
+            <div class="hero-stack">
+              <figure class="hero-book hero-book--left">
+                <img src="covers/mne-bk-004.svg" alt="" width="600" height="880" loading="eager" decoding="async" />
+              </figure>
+              <figure class="hero-book hero-book--right">
+                <img src="covers/mne-bk-007.svg" alt="" width="600" height="880" loading="eager" decoding="async" />
+              </figure>
+              <figure class="hero-book hero-book--center">
+                <img src="covers/mne-bk-001.svg" alt="" width="600" height="880" loading="eager" decoding="async" />
+              </figure>
+
+              <span class="hero-badge hero-badge--discount"><strong>−15 %</strong><small>pack hybride</small></span>
+              <span class="hero-badge hero-badge--rating"><strong>★ 4,8/5</strong><small>note des lecteurs</small></span>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- SECTION CATALOGUE -->
-      <div id="catalogue-section" class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
-        
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div id="catalogue-section" class="catalogue">
+
+        <header class="catalogue-head">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-              <i data-lucide="book-open" class="w-6 h-6 text-emerald-700"></i> Livres Disponibles à la Vente
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Choisissez vos ouvrages, consultez les prix en FCFA et passez commande</p>
+            <p class="catalogue-eyebrow">Catalogue</p>
+            <h2 class="catalogue-title">Livres disponibles à la vente</h2>
+            <p class="catalogue-sub">Prix en FCFA, paiement Mobile Money, retrait ou livraison à Abidjan.</p>
           </div>
-          <span id="catalogue-count-badge" class="self-start sm:self-auto px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
-            12 livres
-          </span>
-        </div>
+          <span id="catalogue-count-badge" class="catalogue-count">12 livres</span>
+        </header>
 
         <!-- Catégories horizontales -->
-        <div class="overflow-x-auto pb-2 custom-scrollbar">
-          <div id="category-pills-container" class="flex items-center gap-2 min-w-max"></div>
+        <div class="pill-scroll">
+          <div id="category-pills-container" class="pill-row" role="group" aria-label="Filtrer par catégorie"></div>
         </div>
 
         <!-- Filtres secondaires -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 text-xs">
-          <div class="flex items-center gap-1.5">
-            <span class="text-slate-500 font-semibold mr-1">Origine :</span>
-            <button class="filter-origin-btn px-3 py-1.5 rounded-lg font-semibold transition bg-emerald-800 text-white" data-origin="all">Toutes</button>
-            <button class="filter-origin-btn px-3 py-1.5 rounded-lg font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200" data-origin="Africaine">🇨🇮 Africaine</button>
-            <button class="filter-origin-btn px-3 py-1.5 rounded-lg font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200" data-origin="Européenne">🌍 Européenne</button>
+        <div class="filters">
+          <div class="filters-group" role="group" aria-label="Filtrer par origine">
+            <span class="filters-label">Origine</span>
+            <button class="filter-origin-btn is-active" data-origin="all" aria-pressed="true">Toutes</button>
+            <button class="filter-origin-btn" data-origin="Africaine" aria-pressed="false">🇨🇮 Africaine</button>
+            <button class="filter-origin-btn" data-origin="Européenne" aria-pressed="false">🌍 Européenne</button>
           </div>
 
-          <div class="flex items-center gap-1.5">
-            <span class="text-slate-500 font-semibold mr-1">Format :</span>
-            <button class="filter-format-btn px-3 py-1.5 rounded-lg font-semibold transition bg-emerald-800 text-white" data-format="all">Tous</button>
-            <button class="filter-format-btn px-3 py-1.5 rounded-lg font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200" data-format="digital">⚡ E-Books</button>
-            <button class="filter-format-btn px-3 py-1.5 rounded-lg font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200" data-format="physical">📦 Livres Papier</button>
+          <div class="filters-group" role="group" aria-label="Filtrer par format">
+            <span class="filters-label">Format</span>
+            <button class="filter-format-btn is-active" data-format="all" aria-pressed="true">Tous</button>
+            <button class="filter-format-btn" data-format="digital" aria-pressed="false">⚡ E-Books</button>
+            <button class="filter-format-btn" data-format="physical" aria-pressed="false">📦 Livres papier</button>
           </div>
         </div>
 
         <!-- GRILLE DES LIVRES -->
-        <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+        <div id="books-grid" class="books-grid"></div>
 
-        <div id="catalogue-empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200 p-8">
-          <i data-lucide="book-x" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
-          <h3 class="font-bold text-slate-700 text-base">Aucun livre ne correspond à votre recherche</h3>
-          <p class="text-xs text-slate-500 mt-1">Essayez un autre mot-clé ou réinitialisez vos filtres.</p>
+        <div id="catalogue-empty-state" class="catalogue-empty hidden">
+          <span class="catalogue-empty-icon" aria-hidden="true"><i data-lucide="book-x" class="w-7 h-7"></i></span>
+          <h3>Aucun livre ne correspond à votre recherche</h3>
+          <p>Essayez un autre mot-clé ou réinitialisez les filtres pour retrouver les douze ouvrages.</p>
+          <button type="button" onclick="App.resetFilters()" class="catalogue-empty-btn">Réinitialiser les filtres</button>
         </div>
 
       </div>

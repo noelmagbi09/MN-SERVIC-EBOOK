@@ -20,7 +20,7 @@ const IGNORED_DIRS = new Set([
 
 const errors = [];
 const warnings = [];
-const checked = { js: 0, json: 0, assets: 0 };
+const checked = { js: 0, json: 0, assets: 0, covers: 0 };
 
 function fail(message) {
   errors.push(message);
@@ -151,6 +151,20 @@ function checkServiceWorkerAssets() {
   });
 }
 
+function checkCovers() {
+  const source = path.join(ROOT, 'js', 'books-data.js');
+  if (!fs.existsSync(source)) return;
+  const content = fs.readFileSync(source, 'utf8');
+  const references = content.match(/covers\/[A-Za-z0-9._-]+/g) || [];
+  const unique = Array.from(new Set(references));
+  unique.forEach((reference) => {
+    checked.covers += 1;
+    if (!fs.existsSync(path.join(ROOT, reference))) {
+      fail(`[COUVERTURE] Image locale introuvable : ${reference} (lancez « npm run covers »).`);
+    }
+  });
+}
+
 function checkSecrets(files) {
   const secretPatterns = [
     { name: 'mot de passe en clair dans le code', regex: /password\s*:\s*["'][^"']{6,}["']/i },
@@ -207,6 +221,7 @@ function main() {
   checkManifest();
   checkHtmlAssets();
   checkServiceWorkerAssets();
+  checkCovers();
   checkSecrets(files);
   checkGitignore();
 
@@ -214,6 +229,7 @@ function main() {
   console.log(`Fichiers JS analysés    : ${checked.js}`);
   console.log(`Fichiers JSON validés   : ${checked.json}`);
   console.log(`Ressources HTML locales : ${checked.assets}`);
+  console.log(`Couvertures vérifiées   : ${checked.covers}`);
   console.log('---------------------------------------------------------');
 
   if (warnings.length) {

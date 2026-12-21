@@ -67,8 +67,11 @@
   function sanitizeImageUrl(value, fallback = '') {
     const url = String(value || '').trim();
     if (!url) return fallback;
+    // Ni caractère de contrôle, ni espace, ni guillemet : évite toute injection
+    // dans un attribut et toute URL « exotique ».
+    if (/[\u0000-\u001f\u007f\s"'<>`\\]/.test(url)) return fallback;
     if (/^https:\/\//i.test(url)) return url;
-    if (/^(images|icons|assets)\//i.test(url)) return url;
+    if (/^(images|icons|assets|covers)\/[A-Za-z0-9._/-]+$/i.test(url) && !url.includes('..')) return url;
     if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(url)) return url;
     return fallback;
   }

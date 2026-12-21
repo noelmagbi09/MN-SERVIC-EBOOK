@@ -21,6 +21,15 @@ test('escapeJs produit un littéral sûr', () => {
     '"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e"');
 });
 
+test('sanitizeImageUrl accepte les couvertures locales et bloque le reste', () => {
+  assert.equal(U.sanitizeImageUrl('covers/mne-bk-001.svg'), 'covers/mne-bk-001.svg');
+  assert.equal(U.sanitizeImageUrl('icons/favicon.svg'), 'icons/favicon.svg');
+  assert.equal(U.sanitizeImageUrl('https://exemple.ci/livre.jpg'), 'https://exemple.ci/livre.jpg');
+  assert.equal(U.sanitizeImageUrl('javascript:alert(1)', 'covers/default.svg'), 'covers/default.svg');
+  assert.equal(U.sanitizeImageUrl('covers/../.env', 'covers/default.svg'), 'covers/default.svg');
+  assert.equal(U.sanitizeImageUrl('', 'covers/default.svg'), 'covers/default.svg');
+});
+
 test('formatFCFA formate les montants en francs CFA', () => {
   assert.equal(U.formatFCFA(3000), '3\u00a0000\u00a0FCFA');
   assert.equal(U.formatFCFA(0), '0\u00a0FCFA');

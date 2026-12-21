@@ -52,7 +52,7 @@
       ]
     },
     {
-      "source": "/(js|css|icons)/(.*)",
+      "source": "/(js|css|icons|covers)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

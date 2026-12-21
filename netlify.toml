@@ -41,6 +41,11 @@
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
+[[headers]]
+  for = "/covers/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
 # Le HTML doit rester frais pour refléter chaque déploiement
 [[headers]]
   for = "/index.html"

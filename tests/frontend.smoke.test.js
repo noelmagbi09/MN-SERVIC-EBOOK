@@ -100,6 +100,31 @@ test('parcours complet de la boutique', { timeout: 60000 }, async () => {
   check(window.document.getElementById('catalogue-count-badge').textContent.includes('12'), 'compteur du catalogue à jour');
   check(App.adminNeedsSetup === true, 'un mot de passe administrateur doit être défini au premier lancement');
 
+  // Bannière : couvertures locales, recherche principale et réinitialisation
+  const heroCovers = Array.from(document.querySelectorAll('.hero-stack img'));
+  check(heroCovers.length === 3, 'bannière : trois couvertures empilées');
+  check(heroCovers.every((img) => /^covers\/mne-bk-\d{3}\.svg$/.test(img.getAttribute('src'))),
+    'bannière : couvertures locales (nettes et hors connexion)');
+
+  const heroInput = document.getElementById('hero-search-input');
+  check(Boolean(heroInput), 'barre de recherche visible dans la bannière');
+  heroInput.value = 'kourouma';
+  heroInput.dispatchEvent(new window.Event('input', { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 280));
+  check(document.querySelectorAll('#books-grid article').length === 1, 'recherche depuis la bannière filtrée');
+  check(document.getElementById('catalogue-count-badge').textContent.includes('1'), 'compteur mis à jour après recherche');
+  check(document.getElementById('search-input').value === 'kourouma', 'champs de recherche synchronisés');
+
+  App.searchFromHero('Aya de Yopougon');
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  check(document.querySelectorAll('#books-grid article').length === 1, 'recherche via le formulaire de la bannière');
+
+  App.resetFilters();
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  check(document.querySelectorAll('#books-grid article').length === 12, 'filtres réinitialisés (12 livres)');
+  check(heroInput.value === '', 'champ de recherche vidé après réinitialisation');
+  check(document.querySelectorAll('.book-card .book-cover-img').length === 12, 'chaque carte affiche sa couverture');
+
   // Inscription client
   await App.registerClient('Kouamé Jean-Marc', 'jean.kouame@gmail.com', '0708091011', '26', 'ClientTest1');
   check(App.currentUser && App.currentUser.email === 'jean.kouame@gmail.com', 'inscription client réussie');
