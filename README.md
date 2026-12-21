@@ -5,10 +5,16 @@
 > (Wave, Orange Money, MTN MoMo, Moov Money), la carte bancaire et le paiement à la livraison.
 
 [![CI](https://github.com/noelmagbi09/MN-SERVIC-EBOOK/actions/workflows/ci.yml/badge.svg)](https://github.com/noelmagbi09/MN-SERVIC-EBOOK/actions/workflows/ci.yml)
+[![Démo](https://img.shields.io/badge/d%C3%A9mo-en%20ligne-047857)](https://noelmagbi09.github.io/MN-SERVIC-EBOOK/)
 ![PWA](https://img.shields.io/badge/PWA-installable-047857)
 ![Tests](https://img.shields.io/badge/tests-node%3A%20test-brightgreen)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-blue)
 ![Devise](https://img.shields.io/badge/devise-XOF%20(FCFA)-f59e0b)
+
+---
+
+> 🌍 **Démo en ligne :** <https://noelmagbi09.github.io/MN-SERVIC-EBOOK/>
+> (GitHub Pages, déploiement automatique à chaque fusion sur `main`).
 
 ---
 
@@ -227,7 +233,8 @@ Détails, checklist de production et procédure de signalement : [SECURITY.md](S
 ## ☁️ Déploiement
 
 ### Front-end (statique)
-1. Poussez le dépôt sur GitHub.
+1. Poussez le dépôt sur GitHub. La branche `main` est déjà publiée par **GitHub Pages**
+   (Settings → Pages → Deploy from a branch → `main` / dossier `/`).
 2. **Netlify** : « New site from Git » → build command vide → publish directory `.` (`netlify.toml` fourni).
    **Vercel** : importez le dépôt, framework « Other », aucune commande de build (`vercel.json` fourni).
 3. Vérifiez que `index.html`, `manifest.json`, `sw.js` et `icons/` sont bien servis en HTTPS.
