@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualite:
+    name: Contrôle qualité & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installation de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Installation des dépendances de test (jsdom)
+        run: npm ci --no-audit --no-fund
+
+      - name: Contrôle qualité (syntaxe, JSON, ressources, secrets)
+        run: npm run lint
+
+      - name: Tests front-end
+        run: npm test
+
+      - name: Installation des dépendances de l'API
+        run: npm ci --prefix backend --no-audit --no-fund
+
+      - name: Audit des dépendances (haute sévérité)
+        run: npm audit --prefix backend --omit=dev --audit-level=high
+
+      - name: Tests de l'API
+        run: npm test --prefix backend
+
+      - name: Vérification du catalogue serveur
+        run: |
+          cp backend/catalog.json /tmp/catalog.avant.json
+          npm run catalog
+          node -e "
+            const fs = require('fs');
+            const a = JSON.parse(fs.readFileSync('/tmp/catalog.avant.json', 'utf8'));
+            const b = JSON.parse(fs.readFileSync('backend/catalog.json', 'utf8'));
+            if (a.books.length !== b.books.length) {
+              console.error('Catalogues désynchronisés :', a.books.length, 'vs', b.books.length);
+              process.exit(1);
+            }
+            console.log('Catalogue serveur synchronisé :', b.books.length, 'livres.');
+          "
+
+      - name: Vérification de l'absence de secrets versionnés
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then
+            echo "❌ Un fichier .env est versionné."
+            exit 1
+          fi
+          echo "✅ Aucun fichier .env versionné."

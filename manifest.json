@@ -1,21 +1,56 @@
 {
-  "name": "MN SERVIC EBOOK",
+  "id": "/",
+  "name": "MN SERVIC EBOOK — Librairie hybride",
   "short_name": "MN Ebook",
-  "description": "Librairie e-commerce hybride - Livres numériques et physiques en Côte d'Ivoire et Afrique",
+  "description": "Achetez des e-books et des livres papier en Côte d'Ivoire. Paiement Wave, Orange Money, MTN, Moov ou à la livraison.",
+  "lang": "fr",
+  "dir": "ltr",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#064e3b",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
   "theme_color": "#047857",
+  "categories": ["books", "shopping", "education"],
   "icons": [
     {
-      "src": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=192&auto=format&fit=crop&q=80",
+      "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=512&auto=format&fit=crop&q=80",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Parcourir le catalogue",
+      "short_name": "Catalogue",
+      "url": "./index.html#catalogue-section",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ma bibliothèque",
+      "short_name": "Bibliothèque",
+      "url": "./index.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

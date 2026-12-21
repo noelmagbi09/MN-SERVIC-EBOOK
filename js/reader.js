@@ -15,7 +15,8 @@ const ReaderModule = {
 
   renderModal() {
     const modalHtml = `
-      <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+      <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
+        role="dialog" aria-modal="true" aria-labelledby="reader-book-title" aria-hidden="true">
         <div class="bg-white dark:bg-zinc-900 rounded-2xl w-full max-w-4xl h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-modal">
           
           <!-- En-tête du Lecteur -->
@@ -33,19 +34,19 @@ const ReaderModule = {
             <!-- Contrôles du Lecteur : Thème & Taille de police -->
             <div class="flex items-center gap-2">
               <div class="flex items-center bg-white dark:bg-zinc-700 rounded-lg border border-slate-200 dark:border-zinc-600 p-1">
-                <button id="reader-font-dec" class="px-2 py-1 text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-600 rounded text-slate-700 dark:text-slate-200" title="Réduire police">A-</button>
-                <button id="reader-font-inc" class="px-2 py-1 text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-600 rounded text-slate-700 dark:text-slate-200" title="Agrandir police">A+</button>
+                <button type="button" id="reader-font-dec" class="px-2 py-1 text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-600 rounded text-slate-700 dark:text-slate-200" aria-label="Réduire la taille du texte">A−</button>
+                <button type="button" id="reader-font-inc" class="px-2 py-1 text-xs font-bold hover:bg-slate-100 dark:hover:bg-zinc-600 rounded text-slate-700 dark:text-slate-200" aria-label="Augmenter la taille du texte">A+</button>
               </div>
 
               <!-- Thèmes -->
               <div class="flex items-center bg-white dark:bg-zinc-700 rounded-lg border border-slate-200 dark:border-zinc-600 p-1">
-                <button id="theme-btn-light" class="w-6 h-6 rounded-full bg-white border border-slate-300 mx-0.5" title="Mode Clair"></button>
-                <button id="theme-btn-sepia" class="w-6 h-6 rounded-full bg-[#fbf0d9] border border-amber-200 mx-0.5" title="Mode Sépia"></button>
-                <button id="theme-btn-dark" class="w-6 h-6 rounded-full bg-zinc-900 border border-zinc-700 mx-0.5" title="Mode Sombre"></button>
+                <button type="button" id="theme-btn-light" class="w-6 h-6 rounded-full bg-white border border-slate-300 mx-0.5" aria-label="Thème clair" aria-pressed="true"></button>
+                <button type="button" id="theme-btn-sepia" class="w-6 h-6 rounded-full bg-[#fbf0d9] border border-amber-200 mx-0.5" aria-label="Thème sépia" aria-pressed="false"></button>
+                <button type="button" id="theme-btn-dark" class="w-6 h-6 rounded-full bg-zinc-900 border border-zinc-700 mx-0.5" aria-label="Thème sombre" aria-pressed="false"></button>
               </div>
 
               <!-- Fermer -->
-              <button id="reader-close-btn" class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-200 dark:hover:bg-zinc-700 transition">
+              <button type="button" id="reader-close-btn" class="p-2 text-slate-500 hover:text-slate-700 dark:hover:text-white rounded-lg hover:bg-slate-200 dark:hover:bg-zinc-700 transition" aria-label="Fermer le lecteur">
                 <i data-lucide="x" class="w-5 h-5"></i>
               </button>
             </div>
@@ -130,10 +131,6 @@ const ReaderModule = {
     document.getElementById('theme-btn-sepia').addEventListener('click', () => this.setTheme('sepia'));
     document.getElementById('theme-btn-dark').addEventListener('click', () => this.setTheme('dark'));
 
-    // Fermeture avec touche Échap
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this.close();
-    });
 
     // Boutons d'achat depuis le lecteur
     document.getElementById('reader-buy-digital-btn').addEventListener('click', () => {
@@ -152,6 +149,10 @@ const ReaderModule = {
   },
 
   open(book, isFullPurchase = false, buyerDetails = null) {
+    if (!book) {
+      App.showToast('Livre introuvable.', 'error');
+      return;
+    }
     this.currentBook = book;
     
     document.getElementById('reader-book-title').textContent = book.title;
@@ -166,24 +167,29 @@ const ReaderModule = {
       watermarkEl.textContent = `LICENCE PERSONNELLE : ${buyerDetails.name} (${buyerDetails.email}) • MN SERVIC EBOOK • Commande validée`;
       watermarkEl.style.color = '#ef4444';
       document.getElementById('reader-cta-box').classList.add('hidden');
-      document.getElementById('reader-page-indicator').textContent = `Ouvrage Intégral : 1 sur ${book.pages || 250} pages`;
+      document.getElementById('reader-page-indicator').textContent = `Ouvrage intégral — version licenciée (${book.pages || 250} pages)`;
     } else {
-      watermarkEl.textContent = `MN SERVIC EBOOK • Aperçu Gratuit • noelmagbi09@gmail.com • +225 05 46 42 88 48`;
+      watermarkEl.textContent = 'MN SERVIC EBOOK • Aperçu gratuit • noelmagbi09@gmail.com • +225 05 46 42 88 48';
       watermarkEl.style.color = '';
       document.getElementById('reader-cta-box').classList.remove('hidden');
-      document.getElementById('reader-page-indicator').textContent = `Extrait gratuit : Pages 1 à 15 (sur ${book.pages} pages)`;
+      document.getElementById('reader-page-indicator').textContent = `Extrait gratuit : premières pages (sur ${book.pages || '?'} pages)`;
     }
 
     this.applyFontSize();
     const modal = document.getElementById('reader-modal');
+    if (!modal) return;
     modal.classList.remove('hidden');
-    
+    modal.setAttribute('aria-hidden', 'false');
+    document.getElementById('reader-close-btn').focus();
+
     if (window.lucide) lucide.createIcons();
   },
 
   close() {
     const modal = document.getElementById('reader-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
     modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
   },
 
   applyFontSize() {
@@ -197,7 +203,13 @@ const ReaderModule = {
   setTheme(themeName) {
     this.theme = themeName;
     const viewport = document.getElementById('reader-viewport');
+    if (!viewport) return;
     viewport.classList.remove('reader-mode-light', 'reader-mode-sepia', 'reader-mode-dark');
     viewport.classList.add(`reader-mode-${themeName}`);
+
+    ['light', 'sepia', 'dark'].forEach((name) => {
+      const button = document.getElementById(`theme-btn-${name}`);
+      if (button) button.setAttribute('aria-pressed', String(name === themeName));
+    });
   }
 };

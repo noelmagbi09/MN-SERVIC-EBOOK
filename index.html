@@ -2,11 +2,32 @@
 <html lang="fr" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MN SERVIC EBOOK - Librairie Hybride (E-books & Livres Papier)</title>
-  <meta name="description" content="Plateforme e-commerce hybride de livres numériques (PDF, EPUB) et papier en Côte d'Ivoire et Afrique.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MN SERVIC EBOOK — Librairie hybride : e-books & livres papier en Côte d'Ivoire</title>
+  <meta name="description" content="Achetez vos e-books (PDF, EPUB) et livres papier en Côte d'Ivoire. Paiement Wave, Orange Money, MTN, Moov ou à la livraison. Livraison Abidjan et Yamoussoukro, e-books envoyés par email.">
+  <meta name="author" content="Noel Magbi — MN SERVIC EBOOK">
+  <meta name="keywords" content="e-book Côte d'Ivoire, livre numérique Abidjan, librairie en ligne, livre papier, Wave, Orange Money, littérature africaine">
+  <link rel="canonical" href="https://mnservic-ebook.netlify.app/">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#047857">
+  <meta name="theme-color" content="#047857" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#022c22" media="(prefers-color-scheme: dark)">
+
+  <!-- Icônes -->
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+
+  <!-- Partage sur les réseaux sociaux -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_CI">
+  <meta property="og:site_name" content="MN SERVIC EBOOK">
+  <meta property="og:title" content="MN SERVIC EBOOK — E-books & livres papier en Côte d'Ivoire">
+  <meta property="og:description" content="Une sélection de livres africains et internationaux, en numérique ou en papier. Paiement Mobile Money, livraison Abidjan / Yamoussoukro.">
+  <meta property="og:image" content="icons/icon-512.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MN SERVIC EBOOK — Librairie hybride">
+  <meta name="twitter:description" content="E-books et livres papier en Côte d'Ivoire. Paiement Wave, Orange Money, MTN, Moov.">
+  <meta name="twitter:image" content="icons/icon-512.png">
 
   <!-- Google Fonts : Plus Jakarta Sans & Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,8 +65,36 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Données structurées (référencement local) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BookStore",
+      "name": "MN SERVIC EBOOK",
+      "description": "Librairie hybride : e-books et livres papier en Côte d'Ivoire.",
+      "url": "https://mnservic-ebook.netlify.app/",
+      "telephone": "+2250546428848",
+      "email": "noelmagbi09@gmail.com",
+      "currenciesAccepted": "XOF",
+      "paymentAccepted": "Wave, Orange Money, MTN MoMo, Moov Money, Carte bancaire, Espèces",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Abidjan",
+        "addressRegion": "Yamoussoukro",
+        "addressCountry": "CI"
+      },
+      "founder": { "@type": "Person", "name": "Noel Magbi" },
+      "areaServed": ["Abidjan", "Yamoussoukro", "Côte d'Ivoire"]
+    }
+  </script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-20 md:pb-0">
+
+  <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+  <!-- ZONE D'ANNONCES POUR LECTEURS D'ÉCRAN -->
+  <div id="a11y-live" class="sr-only" aria-live="polite" role="status"></div>
 
   <!-- BANDEAU ANNONCE EN-TÊTE -->
   <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 text-white text-[11px] sm:text-xs py-2 px-4 border-b border-emerald-800">
@@ -82,10 +131,11 @@
 
       <!-- RECHERCHE DESKTOP -->
       <div class="hidden md:flex flex-1 max-w-md mx-4 relative">
-        <input 
-          type="text" 
-          id="search-input" 
-          placeholder="Rechercher par titre, auteur (Kourouma, Aya de Yopougon, Camus...)" 
+        <label for="search-input" class="sr-only">Rechercher un livre par titre, auteur ou ISBN</label>
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Rechercher par titre, auteur (Kourouma, Aya de Yopougon, Camus...)"
           class="w-full pl-10 pr-4 py-2 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-emerald-500 rounded-full text-xs transition outline-none"
         />
         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
@@ -101,6 +151,9 @@
           </button>
           <button id="nav-library-btn" class="nav-tab-btn py-1 text-slate-600 hover:text-emerald-700 transition">
             Ma Bibliothèque
+          </button>
+          <button id="nav-wishlist-btn" class="nav-tab-btn py-1 text-slate-600 hover:text-emerald-700 transition">
+            Favoris
           </button>
           <!-- Onglet Back-Office (VISIBLE UNIQUEMENT PAR NOEL MAGBI LORSQU'IL EST CONNECTÉ) -->
           <button id="nav-admin-btn" class="nav-tab-btn hidden py-1 text-amber-800 font-bold bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-300 flex items-center gap-1.5 shadow-sm transition">
@@ -123,14 +176,14 @@
             <span id="header-user-name" class="text-xs font-bold text-slate-800 line-clamp-1 max-w-[120px] sm:max-w-[180px]">Utilisateur</span>
             <span id="header-user-role" class="text-[10px] text-emerald-700 font-medium">Client</span>
           </div>
-          <button id="header-logout-btn" class="p-1.5 text-slate-400 hover:text-red-600 transition" title="Se déconnecter">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
+          <button id="header-logout-btn" class="p-1.5 text-slate-500 hover:text-red-600 transition" title="Se déconnecter" aria-label="Se déconnecter">
+            <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
 
         <!-- Panier -->
-        <button id="header-cart-btn" class="relative p-2.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition shadow-sm">
-          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <button id="header-cart-btn" class="relative p-2.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition shadow-sm" aria-label="Ouvrir le panier">
+          <i data-lucide="shopping-bag" class="w-5 h-5" aria-hidden="true"></i>
           <span id="cart-badge-count" class="hidden absolute -top-1 -right-1 w-5 h-5 bg-rose-600 text-white rounded-full text-[11px] font-bold flex items-center justify-center shadow-sm">0</span>
         </button>
 
@@ -141,11 +194,12 @@
     <!-- RECHERCHE MOBILE -->
     <div class="md:hidden px-4 pb-3">
       <div class="relative">
-        <input 
-          type="text" 
-          placeholder="Rechercher un livre, auteur..." 
+        <label for="search-input-mobile" class="sr-only">Rechercher un livre</label>
+        <input
+          type="search"
+          id="search-input-mobile"
+          placeholder="Rechercher un livre, auteur..."
           class="w-full pl-9 pr-3 py-2 bg-slate-100 rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
-          oninput="App.searchQuery = this.value; App.renderCatalogue();"
         />
         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
       </div>
@@ -153,7 +207,7 @@
   </header>
 
   <!-- CONTENU PRINCIPAL -->
-  <main class="flex-1">
+  <main id="main-content" class="flex-1" tabindex="-1">
 
     <!-- VUE 1 : CATALOGUE CLIENT -->
     <section id="view-catalogue" class="space-y-8">
@@ -184,10 +238,10 @@
 
           <div class="md:col-span-5 flex justify-center items-center gap-4">
             <div class="w-32 sm:w-40 h-48 sm:h-60 rounded-lg book-cover-3d shadow-2xl overflow-hidden -rotate-6 transform hover:rotate-0 transition duration-300">
-              <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600" class="w-full h-full object-cover" alt="Livre 1" />
+              <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600" class="w-full h-full object-cover" alt="Couverture : Les Soleils des Indépendances d’Ahmadou Kourouma" />
             </div>
             <div class="w-36 sm:w-44 h-52 sm:h-64 rounded-lg book-cover-3d shadow-2xl overflow-hidden rotate-6 transform hover:rotate-0 transition duration-300 z-10">
-              <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600" class="w-full h-full object-cover" alt="Livre 2" />
+              <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600" class="w-full h-full object-cover" alt="Couverture : Une si longue lettre de Mariama Bâ" />
             </div>
           </div>
         </div>
@@ -312,28 +366,28 @@
             <span>Revenus Ventes</span>
             <i data-lucide="credit-card" class="w-4 h-4 text-emerald-600"></i>
           </div>
-          <div id="admin-stat-revenue" class="text-xl sm:text-2xl font-extrabold text-slate-900">285 000 FCFA</div>
+          <div id="admin-stat-revenue" class="text-xl sm:text-2xl font-extrabold text-slate-900">0 FCFA</div>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
             <span>Commandes</span>
             <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600"></i>
           </div>
-          <div id="admin-stat-orders" class="text-xl sm:text-2xl font-extrabold text-slate-900">24</div>
+          <div id="admin-stat-orders" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
             <span>Catalogue</span>
             <i data-lucide="book" class="w-4 h-4 text-amber-600"></i>
           </div>
-          <div id="admin-stat-books" class="text-xl sm:text-2xl font-extrabold text-slate-900">12</div>
+          <div id="admin-stat-books" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between text-slate-500 text-xs mb-2">
             <span>Répartition</span>
             <i data-lucide="pie-chart" class="w-4 h-4 text-purple-600"></i>
           </div>
-          <div id="admin-stat-digital-share" class="text-xs sm:text-sm font-bold text-slate-900">62% E-book / 38% Papier</div>
+          <div id="admin-stat-digital-share" class="text-xs sm:text-sm font-bold text-slate-900">Aucune vente enregistrée</div>
         </div>
       </div>
 
@@ -351,24 +405,34 @@
 
         <form id="admin-profile-form" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Nom Complet Administrateur</label>
-            <input type="text" id="adm-prof-name" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
+            <label for="adm-prof-name" class="block font-semibold text-slate-700 mb-1">Nom complet</label>
+            <input type="text" id="adm-prof-name" autocomplete="name" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Email Administrateur</label>
-            <input type="email" id="adm-prof-email" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
+            <label for="adm-prof-email" class="block font-semibold text-slate-700 mb-1">Email administrateur</label>
+            <input type="email" id="adm-prof-email" autocomplete="email" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Téléphone / WhatsApp</label>
-            <input type="text" id="adm-prof-phone" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
+            <label for="adm-prof-phone" class="block font-semibold text-slate-700 mb-1">Téléphone / WhatsApp</label>
+            <input type="tel" id="adm-prof-phone" autocomplete="tel" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-semibold" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Mot de Passe Administrateur</label>
-            <input type="password" id="adm-prof-pass" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold text-amber-800" placeholder="••••••••" />
+            <label for="adm-prof-current-pass" class="block font-semibold text-slate-700 mb-1">Mot de passe actuel</label>
+            <input type="password" id="adm-prof-current-pass" autocomplete="current-password" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-mono" placeholder="Requis pour le changer" />
           </div>
-          <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-2">
+          <div class="sm:col-span-2">
+            <label for="adm-prof-pass" class="block font-semibold text-slate-700 mb-1">Nouveau mot de passe</label>
+            <div class="relative">
+              <input type="password" id="adm-prof-pass" autocomplete="new-password" class="w-full px-3 py-2 pr-10 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold text-amber-800" placeholder="Laisser vide pour conserver" />
+              <button type="button" data-toggle-password="adm-prof-pass" class="absolute inset-y-0 right-2 px-2 text-slate-500 hover:text-slate-800" aria-label="Afficher le mot de passe" aria-pressed="false">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">8 caractères minimum avec majuscule, minuscule et chiffre. Stockage haché uniquement.</p>
+          </div>
+          <div class="sm:col-span-2 flex items-end justify-end">
             <button type="submit" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs shadow-md flex items-center gap-2 transition">
-              <i data-lucide="check" class="w-4 h-4"></i> Enregistrer mes Modifications
+              <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i> Enregistrer les modifications
             </button>
           </div>
         </form>
@@ -434,39 +498,55 @@
   <!-- ==================================================================== -->
   <!-- MODAL AUTHENTIFICATION (FORMULAIRE STANDARD PROTÉGÉ SANS MOT DE PASSE VISIBLE) -->
   <!-- ==================================================================== -->
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" aria-hidden="true">
     <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden my-auto animate-modal relative">
-      <button id="auth-modal-close" class="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
-        <i data-lucide="x" class="w-5 h-5"></i>
+      <button type="button" id="auth-modal-close" class="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition" aria-label="Fermer la fenêtre de connexion">
+        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
       </button>
 
       <!-- SECTION CONNEXION SECURISEE -->
       <div id="auth-login-section" class="p-6 sm:p-8 space-y-5">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Espace de Connexion</span>
-          <h2 class="text-xl font-bold text-slate-900 mt-1">Connexion à votre espace</h2>
+          <h2 id="auth-modal-title" class="text-xl font-bold text-slate-900 mt-1">Connexion à votre espace</h2>
           <p class="text-xs text-slate-500 mt-0.5">Saisissez vos identifiants pour accéder à votre compte</p>
         </div>
 
-        <form id="login-form" class="space-y-4 text-xs">
+        <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold" role="alert"></div>
+
+        <form id="login-form" class="space-y-4 text-xs" novalidate>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Email ou Numéro de Téléphone *</label>
-            <input type="text" id="login-id" placeholder="Votre email ou numéro de téléphone" required class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="login-id" class="block font-semibold text-slate-700 mb-1">Email ou numéro de téléphone *</label>
+            <input type="text" id="login-id" autocomplete="username" placeholder="Votre email ou numéro de téléphone" required class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Mot de passe *</label>
-            <input type="password" id="login-pass" placeholder="••••••••" required class="w-full px-3.5 py-2.5 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="login-pass" class="block font-semibold text-slate-700 mb-1">Mot de passe *</label>
+            <div class="relative">
+              <input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••" required class="w-full px-3.5 py-2.5 pr-11 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-toggle-password="login-pass" class="absolute inset-y-0 right-2 px-2 text-slate-500 hover:text-slate-800" aria-label="Afficher le mot de passe" aria-pressed="false">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
 
           <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-sm shadow-md transition">
-            Se Connecter
+            Se connecter
           </button>
         </form>
 
+        <div id="admin-setup-hint" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900">
+          <p class="font-bold mb-1">Première configuration de l'administrateur</p>
+          <p class="mb-2">Aucun mot de passe administrateur n'est encore défini sur cet appareil.</p>
+          <button type="button" id="admin-setup-hint-btn" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold">
+            Définir le mot de passe administrateur
+          </button>
+        </div>
+
         <div class="text-center pt-2 border-t border-slate-100 text-xs text-slate-600">
-          Nouveau client ? 
-          <button id="switch-to-register" class="text-emerald-700 font-bold hover:underline ml-1">Créer un compte</button>
+          Nouveau client ?
+          <button type="button" id="switch-to-register" class="text-emerald-700 font-bold hover:underline ml-1">Créer un compte</button>
         </div>
       </div>
 
@@ -474,59 +554,114 @@
       <div id="auth-register-section" class="hidden p-6 sm:p-8 space-y-4">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Nouveau Lecteur</span>
-          <h2 class="text-xl font-bold text-slate-900 mt-1">Créer votre Compte Client</h2>
+          <h2 class="text-xl font-bold text-slate-900 mt-1">Créer votre compte client</h2>
           <p class="text-xs text-slate-500 mt-0.5">Renseignez vos coordonnées pour passer commande</p>
         </div>
 
-        <form id="register-form" class="space-y-3 text-xs max-h-[70vh] overflow-y-auto custom-scrollbar pr-1">
+        <div id="auth-error-register" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold" role="alert"></div>
+
+        <form id="register-form" class="space-y-3 text-xs max-h-[70vh] overflow-y-auto custom-scrollbar pr-1" novalidate>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Nom et Prénoms *</label>
-            <input type="text" id="reg-name" placeholder="Ex: Kouamé Jean-Marc" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="reg-name" class="block font-semibold text-slate-700 mb-1">Nom et prénoms *</label>
+            <input type="text" id="reg-name" autocomplete="name" placeholder="Ex : Kouamé Jean-Marc" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Adresse Email *</label>
-            <input type="email" id="reg-email" placeholder="votre.email@gmail.com" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="reg-email" class="block font-semibold text-slate-700 mb-1">Adresse email *</label>
+            <input type="email" id="reg-email" autocomplete="email" placeholder="votre.email@gmail.com" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Téléphone / WhatsApp *</label>
-              <input type="tel" id="reg-phone" placeholder="07 08 09 10 11" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label for="reg-phone" class="block font-semibold text-slate-700 mb-1">Téléphone / WhatsApp *</label>
+              <input type="tel" id="reg-phone" autocomplete="tel" placeholder="07 08 09 10 11" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Âge *</label>
-              <input type="number" id="reg-age" placeholder="Ex: 24" min="10" max="100" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label for="reg-age" class="block font-semibold text-slate-700 mb-1">Âge *</label>
+              <input type="number" id="reg-age" placeholder="Ex : 24" min="10" max="120" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
 
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Mot de passe *</label>
-            <input type="password" id="reg-pass" placeholder="Au moins 6 caractères" required class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="reg-pass" class="block font-semibold text-slate-700 mb-1">Mot de passe *</label>
+            <div class="relative">
+              <input type="password" id="reg-pass" autocomplete="new-password" placeholder="8 caractères min., majuscule + chiffre" required class="w-full px-3 py-2 pr-10 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-toggle-password="reg-pass" class="absolute inset-y-0 right-2 px-2 text-slate-500 hover:text-slate-800" aria-label="Afficher le mot de passe" aria-pressed="false">
+                <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">Votre mot de passe est stocké sous forme hachée, jamais en clair.</p>
           </div>
 
-          <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-sm shadow-md transition">
-            Valider mon Inscription
+          <button type="submit" id="register-submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-sm shadow-md transition">
+            Valider mon inscription
           </button>
         </form>
 
         <div class="text-center pt-2 border-t border-slate-100 text-xs text-slate-600">
           Vous avez déjà un compte ? 
-          <button id="switch-to-login" class="text-emerald-700 font-bold hover:underline ml-1">Se connecter</button>
+          <button type="button" id="switch-to-login" class="text-emerald-700 font-bold hover:underline ml-1">Se connecter</button>
         </div>
       </div>
 
     </div>
   </div>
 
+  <!-- MODAL PREMIÈRE CONFIGURATION DU MOT DE PASSE ADMINISTRATEUR -->
+  <div id="admin-setup-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog" aria-modal="true" aria-labelledby="admin-setup-title" aria-hidden="true">
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden my-auto animate-modal relative">
+      <button type="button" id="admin-setup-modal-close" class="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition" aria-label="Fermer">
+        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+
+      <div class="p-6 sm:p-8 space-y-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Première installation</span>
+          <h2 id="admin-setup-title" class="text-xl font-bold text-slate-900 mt-1">Sécuriser le compte administrateur</h2>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            Choisissez le mot de passe de l'administrateur (Noel Magbi). Il n'est jamais affiché ni stocké en clair :
+            seule une empreinte PBKDF2 est conservée sur cet appareil.
+          </p>
+        </div>
+
+        <div id="admin-setup-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold" role="alert"></div>
+
+        <form id="admin-setup-form" class="space-y-3 text-xs" novalidate>
+          <div>
+            <label for="admin-setup-pass" class="block font-semibold text-slate-700 mb-1">Mot de passe administrateur *</label>
+            <input type="password" id="admin-setup-pass" autocomplete="new-password" required
+              placeholder="8 caractères min., majuscule + chiffre"
+              class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="admin-setup-confirm" class="block font-semibold text-slate-700 mb-1">Confirmer le mot de passe *</label>
+            <input type="password" id="admin-setup-confirm" autocomplete="new-password" required
+              placeholder="Saisissez-le à nouveau"
+              class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <button type="submit" id="admin-setup-submit" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm shadow-md transition">
+            Enregistrer et ouvrir le back-office
+          </button>
+          <p class="text-[10px] text-slate-500 leading-relaxed">
+            Notez ce mot de passe en lieu sûr. En cas d'oubli, il faudra réinitialiser les données locales du navigateur.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL AJOUT / ÉDITION DE LIVRE (ADMIN) -->
-  <div id="admin-book-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  <div id="admin-book-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog" aria-modal="true" aria-labelledby="admin-book-modal-title" aria-hidden="true">
     <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto animate-modal">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 id="admin-book-modal-title" class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="upload-cloud" class="w-5 h-5 text-emerald-400"></i> Mettre un livre en ligne
+          <i data-lucide="upload-cloud" class="w-5 h-5 text-emerald-400" aria-hidden="true"></i> Mettre un livre en ligne
         </h3>
-        <button id="admin-book-modal-close" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" id="admin-book-modal-close" class="text-slate-300 hover:text-white" aria-label="Fermer">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
       </div>
 
       <form id="admin-book-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto custom-scrollbar text-xs">
@@ -534,8 +669,9 @@
           <div class="text-center space-y-2">
             <i data-lucide="file-up" class="w-8 h-8 text-emerald-600 mx-auto"></i>
             <div>
-              <p class="font-bold text-slate-800 text-sm">Téléversez le fichier complet de l'e-book (Jusqu'à 1 Go)</p>
-              <p class="text-[11px] text-slate-500">Formats acceptés : PDF, EPUB, MOBI, MP3 (Livre audio), ZIP</p>
+              <p class="font-bold text-slate-800 text-sm">Sélectionnez le fichier de l'e-book (jusqu'à 1 Go)</p>
+              <p class="text-[11px] text-slate-500">Formats acceptés : PDF, EPUB, MOBI, MP3 (livre audio), ZIP</p>
+              <p class="text-[10px] text-slate-500 mt-1">Le fichier est référencé dans le catalogue et reste sur cet appareil : joignez-le manuellement lors de l'envoi au client.</p>
             </div>
             <label class="inline-block px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold cursor-pointer transition shadow-sm">
               <i data-lucide="folder-open" class="w-4 h-4 inline-block mr-1"></i> Parcourir mes fichiers (1 Go max)
@@ -635,39 +771,43 @@
   </div>
 
   <!-- MODAL ENVOI E-BOOK PAR EMAIL -->
-  <div id="admin-email-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  <div id="admin-email-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog" aria-modal="true" aria-labelledby="admin-email-title" aria-hidden="true">
     <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden my-auto animate-modal">
       <div class="px-6 py-4 bg-emerald-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="send" class="w-5 h-5 text-emerald-400"></i> Transmettre l'E-book par Email au Client
+        <h3 id="admin-email-title" class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="send" class="w-5 h-5 text-emerald-400" aria-hidden="true"></i> Transmettre l'e-book par email
         </h3>
-        <button id="email-modal-close-btn" class="text-white/70 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" id="email-modal-close-btn" class="text-white/80 hover:text-white" aria-label="Fermer">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
       </div>
 
       <div class="p-6 space-y-4 text-xs">
         <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
           <p class="text-emerald-950 font-bold">Destinataire : <span id="email-modal-recipient-name">Nom Client</span></p>
           <p class="text-[11px] text-emerald-700">Expéditeur officiel : Noel Magbi</p>
+          <p class="text-[10px] text-emerald-800 mt-1">N'oubliez pas de joindre le fichier du livre avant d'envoyer.</p>
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Email du client *</label>
+          <label for="email-modal-recipient-email" class="block font-semibold text-slate-700 mb-1">Email du client *</label>
           <input type="email" id="email-modal-recipient-email" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 font-mono" />
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Objet du message *</label>
+          <label for="email-modal-subject" class="block font-semibold text-slate-700 mb-1">Objet du message *</label>
           <input type="text" id="email-modal-subject" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Corps de l'email avec lien sécurisé *</label>
+          <label for="email-modal-message" class="block font-semibold text-slate-700 mb-1">Corps de l'email *</label>
           <textarea id="email-modal-message" rows="7" class="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed font-sans"></textarea>
         </div>
 
         <div class="flex gap-3 pt-2">
-          <button id="email-modal-send-btn" class="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-sm shadow-md flex items-center justify-center gap-2 transition">
-            <i data-lucide="mail-check" class="w-4 h-4"></i> Confirmer l'envoi de l'e-book
+          <button type="button" id="email-modal-send-btn" class="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-sm shadow-md flex items-center justify-center gap-2 transition">
+            <i data-lucide="mail-check" class="w-4 h-4" aria-hidden="true"></i> Ouvrir ma messagerie avec ce message
           </button>
         </div>
       </div>
@@ -675,10 +815,11 @@
   </div>
 
   <!-- MODAL DÉTAIL DU LIVRE -->
-  <div id="book-detail-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  <div id="book-detail-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog" aria-modal="true" aria-label="Détail du livre" aria-hidden="true">
     <div class="bg-white rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto animate-modal relative">
-      <button id="book-detail-close-btn" class="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
-        <i data-lucide="x" class="w-5 h-5"></i>
+      <button type="button" id="book-detail-close-btn" class="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition" aria-label="Fermer le détail du livre">
+        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
       </button>
       <div id="book-detail-content"></div>
     </div>
@@ -686,14 +827,15 @@
 
   <!-- DRAWER DU PANIER -->
   <div id="cart-backdrop" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm transition-opacity"></div>
-  <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-96 bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+  <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-96 bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+    role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true">
     <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
       <div class="flex items-center gap-2">
         <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-700"></i>
-        <h3 class="font-bold text-base text-slate-900">Mon Panier</h3>
+        <h3 id="cart-title" class="font-bold text-base text-slate-900">Mon panier</h3>
       </div>
-      <button id="cart-close-btn" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg">
-        <i data-lucide="x" class="w-5 h-5"></i>
+      <button type="button" id="cart-close-btn" class="p-2 text-slate-500 hover:text-slate-700 rounded-lg" aria-label="Fermer le panier">
+        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
       </button>
     </div>
 
@@ -710,15 +852,15 @@
         <span class="text-slate-600 font-semibold">Sous-total :</span>
         <span id="cart-drawer-subtotal" class="font-extrabold text-slate-900 text-lg">0 FCFA</span>
       </div>
-      <button id="cart-checkout-btn" class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-700/20 flex items-center justify-center gap-2 transition">
-        Passer la commande <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      <button type="button" id="cart-checkout-btn" class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-sm shadow-lg shadow-emerald-700/20 flex items-center justify-center gap-2 transition">
+        Passer la commande <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
       </button>
     </div>
   </aside>
 
   <!-- BOUTON WHATSAPP FLOTTANT -->
-  <button id="whatsapp-floating-btn" class="fixed bottom-20 md:bottom-6 right-6 z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 rounded-full shadow-2xl flex items-center gap-2 hover:scale-105 transition group" title="Discuter sur WhatsApp">
-    <i data-lucide="message-circle" class="w-6 h-6"></i>
+  <button type="button" id="whatsapp-floating-btn" class="fixed bottom-20 md:bottom-6 right-6 z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 rounded-full shadow-2xl flex items-center gap-2 hover:scale-105 transition group" title="Discuter sur WhatsApp" aria-label="Discuter avec le service client sur WhatsApp">
+    <i data-lucide="message-circle" class="w-6 h-6" aria-hidden="true"></i>
     <span class="hidden group-hover:inline text-xs font-bold pr-1">Besoin d'aide ? WhatsApp</span>
   </button>
 
@@ -731,6 +873,10 @@
     <button id="mobile-nav-library" class="flex flex-col items-center gap-1 text-slate-600 hover:text-emerald-700">
       <i data-lucide="book-marked" class="w-5 h-5"></i>
       <span class="text-[10px] font-semibold">Bibliothèque</span>
+    </button>
+    <button id="mobile-nav-wishlist" class="flex flex-col items-center gap-1 text-slate-600 hover:text-emerald-700">
+      <i data-lucide="heart" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Favoris</span>
     </button>
     <button id="mobile-nav-cart" class="relative flex flex-col items-center gap-1 text-slate-600 hover:text-emerald-700">
       <i data-lucide="shopping-bag" class="w-5 h-5"></i>
@@ -790,11 +936,18 @@
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-500">
-      © 2026 MN SERVIC EBOOK. Tous droits réservés.
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 border-t border-slate-800 text-center text-[11px] text-slate-400 space-y-2">
+      <p>© 2026 MN SERVIC EBOOK. Tous droits réservés. Prix affichés en francs CFA (XOF).</p>
+      <p class="text-slate-500">
+        Version de démonstration : panier, commandes et compte sont enregistrés localement dans ce navigateur.
+        Le paiement Mobile Money est confirmé par l'administrateur avant l'envoi des ouvrages.
+      </p>
     </div>
   </footer>
 
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/security.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/books-data.js"></script>
   <script src="js/reader.js"></script>
   <script src="js/checkout.js"></script>

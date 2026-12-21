@@ -3,16 +3,20 @@
 // Monnaie : Francs CFA (XOF)
 // ==============================================================================
 
-// Compte Administrateur Unique et Sécurisé
-const DEFAULT_ADMIN = {
+// Profil de l'Administrateur (aucun mot de passe n'est stocké dans le code).
+// Le mot de passe est défini par l'administrateur au premier lancement puis
+// conservé uniquement sous forme hachée (PBKDF2-HMAC-SHA256, sel aléatoire).
+const DEFAULT_ADMIN = Object.freeze({
   id: "usr_admin_01",
   fullName: "Noel Magbi",
   email: "noelmagbi09@gmail.com",
   phone: "+225 05 46 42 88 48",
   age: 35,
-  password: "Noel4545@", // Mot de passe administrateur confidentiel
   role: "admin"
-};
+});
+
+// Image de secours si une couverture est absente ou invalide
+const FALLBACK_COVER = "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80";
 
 const INITIAL_BOOKS = [
   {

@@ -164,3 +164,95 @@ html {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   ACCESSIBILITÉ & CONFORT D'USAGE
+   ========================================================================== */
+
+/* Lien d'évitement (navigation clavier) */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 12px;
+  z-index: 10000;
+  padding: 10px 16px;
+  background: #047857;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 0 0 10px 10px;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 0;
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Repli si Tailwind n'est pas encore chargé */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus visible cohérent sur tous les éléments interactifs */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #10b981;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Empêche le défilement de l'arrière-plan quand une modale est ouverte */
+body.overflow-hidden {
+  overflow: hidden;
+}
+
+/* Lecteur : le texte reste lisible quel que soit le thème */
+.reader-mode-light #reader-content-text { color: #1e293b; }
+.reader-mode-sepia #reader-content-text { color: #5f4b32; }
+.reader-mode-dark #reader-content-text { color: #e4e4e7; }
+
+/* Toasts : éviter le débordement sur petit écran */
+#toast-container {
+  max-width: calc(100vw - 32px);
+}
+
+/* Impression : ne garder que la facture / le reçu */
+@media print {
+  .skip-link,
+  #toast-container,
+  #whatsapp-floating-btn,
+  #cart-drawer,
+  #cart-backdrop {
+    display: none !important;
+  }
+}
+
+/* Respect du réglage système « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .book-cover-3d:hover {
+    transform: none;
+  }
+}

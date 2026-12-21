@@ -1,20 +1,28 @@
-// ==============================================================================
-// TABLEAU DE BORD ADMINISTRATEUR (BACK-OFFICE) - MN SERVIC EBOOK
-// Réservé exclusivement à l'Administrateur Noel Magbi
-// Upload gros fichiers (1 Go), Envoi d'E-books par Email & Modification du Compte Admin
-// ==============================================================================
+/* ==============================================================================
+   BACK-OFFICE ADMINISTRATEUR - MN SERVIC EBOOK
+   Réservé à l'administrateur (Noel Magbi).
+   - Statistiques calculées à partir des commandes réelles (aucune donnée fictive)
+   - Gestion du catalogue et des fichiers e-book (1 Go max)
+   - Transmission d'un e-book par email (via le client de messagerie de l'admin)
+   - Modification du compte et du mot de passe (hachage PBKDF2)
+   ============================================================================== */
 
 const AdminModule = {
   editingBookId: null,
   stagedFile: null,
+  activeEmailOrderId: null,
 
   init() {
     this.bindEvents();
   },
 
+  get U() {
+    return window.MNEUtils;
+  },
+
   checkAdminAccess() {
-    if (!App.currentUser || App.currentUser.role !== 'admin') {
-      App.showToast("Accès refusé ! Seul l'administrateur peut accéder au Back-Office.", "error");
+    if (!App.isAdmin()) {
+      App.showToast("Accès refusé : seul l'administrateur peut ouvrir le back-office.", 'error');
       App.switchTab('catalogue');
       App.openAuthModal('login');
       return false;
@@ -23,145 +31,126 @@ const AdminModule = {
   },
 
   bindEvents() {
-    const addBtn = document.getElementById('admin-add-book-btn');
-    if (addBtn) {
-      addBtn.addEventListener('click', () => {
-        if (this.checkAdminAccess()) this.openBookModal();
-      });
-    }
+    const on = (id, event, handler) => {
+      const element = document.getElementById(id);
+      if (element) element.addEventListener(event, handler);
+    };
 
-    const closeModalBtn = document.getElementById('admin-book-modal-close');
-    if (closeModalBtn) {
-      closeModalBtn.addEventListener('click', () => this.closeBookModal());
-    }
+    on('admin-add-book-btn', 'click', () => {
+      if (this.checkAdminAccess()) this.openBookModal();
+    });
+    on('admin-book-modal-close', 'click', () => this.closeBookModal());
 
     const bookForm = document.getElementById('admin-book-form');
     if (bookForm) {
-      bookForm.addEventListener('submit', (e) => {
-        e.preventDefault();
+      bookForm.addEventListener('submit', (event) => {
+        event.preventDefault();
         this.saveBook();
       });
     }
 
-    // Téléversement de fichier lourd (1 Go max)
     const fileInput = document.getElementById('admin-file-upload');
     const dropZone = document.getElementById('admin-file-dropzone');
 
     if (fileInput) {
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
+      fileInput.addEventListener('change', (event) => {
+        const file = event.target.files[0];
         if (file) this.handleSelectedFile(file);
       });
     }
 
     if (dropZone) {
-      ['dragenter', 'dragover'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => {
-          e.preventDefault();
+      ['dragenter', 'dragover'].forEach((eventName) => {
+        dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
           dropZone.classList.add('border-emerald-500', 'bg-emerald-50/50');
         });
       });
 
-      ['dragleave', 'drop'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => {
-          e.preventDefault();
+      ['dragleave', 'drop'].forEach((eventName) => {
+        dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
           dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/50');
         });
       });
 
-      dropZone.addEventListener('drop', (e) => {
-        const file = e.dataTransfer.files[0];
+      dropZone.addEventListener('drop', (event) => {
+        const file = event.dataTransfer.files[0];
         if (file) this.handleSelectedFile(file);
       });
     }
 
-    // Modal Envoi Email
-    document.getElementById('email-modal-close-btn')?.addEventListener('click', () => {
-      document.getElementById('admin-email-modal').classList.add('hidden');
-    });
+    on('email-modal-close-btn', 'click', () => this.closeEmailModal());
+    on('email-modal-send-btn', 'click', () => this.confirmSendEbookEmail());
 
-    document.getElementById('email-modal-send-btn')?.addEventListener('click', () => {
-      this.confirmSendEbookEmail();
-    });
-
-    // Formulaire de modification du Compte Administrateur Noel Magbi
-    document.getElementById('admin-profile-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      this.saveAdminProfile();
-    });
+    const profileForm = document.getElementById('admin-profile-form');
+    if (profileForm) {
+      profileForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        this.saveAdminProfile();
+      });
+    }
   },
 
+  /* --------------------------------------------------------- CATALOGUE / FICHIERS */
   handleSelectedFile(file) {
-    const MAX_SIZE = 1024 * 1024 * 1024; // 1 Go
-    if (file.size > MAX_SIZE) {
-      App.showToast(`Fichier trop volumineux ! Limite maximale : 1 Go.`, "error");
+    const validation = this.U.validateUpload(file);
+    if (!validation.valid) {
+      App.showToast(validation.message, 'error');
       return;
     }
 
-    const fileSizeFormatted = file.size > 1024 * 1024 
-      ? `${(file.size / (1024 * 1024)).toFixed(1)} Mo` 
-      : `${(file.size / 1024).toFixed(1)} Ko`;
+    this.stagedFile = {
+      name: this.U.sanitizeText(file.name, 200),
+      size: file.size,
+      sizeFormatted: this.U.formatBytes(file.size),
+      type: file.type || 'application/octet-stream'
+    };
 
-    const progressContainer = document.getElementById('admin-upload-progress');
-    const progressBar = document.getElementById('admin-upload-bar');
-    const progressText = document.getElementById('admin-upload-text');
-
-    if (progressContainer) progressContainer.classList.remove('hidden');
-
-    let current = 0;
-    const interval = setInterval(() => {
-      current += 25;
-      if (progressBar) progressBar.style.width = `${current}%`;
-      if (progressText) progressText.textContent = `Téléversement du fichier (${fileSizeFormatted}) : ${current}%...`;
-
-      if (current >= 100) {
-        clearInterval(interval);
-        setTimeout(() => {
-          if (progressContainer) progressContainer.classList.add('hidden');
-          this.stagedFile = {
-            name: file.name,
-            size: file.size,
-            sizeFormatted: fileSizeFormatted,
-            type: file.type || 'application/octet-stream'
-          };
-          this.displayFileBadge();
-          App.showToast(`Fichier e-book prêt : ${file.name} (${fileSizeFormatted})`, "success");
-        }, 200);
-      }
-    }, 80);
+    this.displayFileBadge();
+    App.showToast(`Fichier prêt : ${this.stagedFile.name} (${this.stagedFile.sizeFormatted}).`, 'success');
+    if (window.UI) UI.announce(`Fichier ${file.name} sélectionné, taille ${this.stagedFile.sizeFormatted}.`);
   },
 
   displayFileBadge() {
     const badgeContainer = document.getElementById('admin-file-badge');
     if (!badgeContainer) return;
 
-    if (this.stagedFile) {
-      badgeContainer.classList.remove('hidden');
-      badgeContainer.innerHTML = `
-        <div class="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs">
-          <div class="flex items-center gap-2">
-            <i data-lucide="file-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-            <div>
-              <p class="font-bold text-slate-800 line-clamp-1">${this.stagedFile.name}</p>
-              <p class="text-[10px] text-emerald-700 font-semibold">Taille : ${this.stagedFile.sizeFormatted} • Prêt pour le catalogue</p>
-            </div>
-          </div>
-          <button type="button" class="text-slate-400 hover:text-red-500 p-1" onclick="AdminModule.clearStagedFile()">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      `;
-      if (window.lucide) lucide.createIcons();
-    } else {
+    if (!this.stagedFile) {
       badgeContainer.classList.add('hidden');
+      badgeContainer.innerHTML = '';
+      return;
     }
+
+    badgeContainer.classList.remove('hidden');
+    badgeContainer.innerHTML = `
+      <div class="flex items-center justify-between gap-3 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="file-check" class="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true"></i>
+          <div class="min-w-0">
+            <p class="font-bold text-slate-800 line-clamp-1">${this.U.escapeHtml(this.stagedFile.name)}</p>
+            <p class="text-[10px] text-emerald-800 font-semibold">Taille : ${this.U.escapeHtml(this.stagedFile.sizeFormatted)} • Référencé dans le catalogue</p>
+          </div>
+        </div>
+        <button type="button" class="text-slate-500 hover:text-red-600 p-1" onclick="AdminModule.clearStagedFile()" aria-label="Retirer le fichier sélectionné">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="text-[10px] text-slate-500 mt-2 leading-relaxed">
+        Le fichier reste sur cet appareil : joignez-le manuellement à l'email lors de l'envoi au client.
+      </p>
+    `;
+    if (window.lucide) lucide.createIcons();
   },
 
   clearStagedFile() {
     this.stagedFile = null;
+    const fileInput = document.getElementById('admin-file-upload');
+    if (fileInput) fileInput.value = '';
     this.displayFileBadge();
   },
 
+  /* ------------------------------------------------------------------ VUE GLOBALE */
   refreshView() {
     if (!this.checkAdminAccess()) return;
     this.updateStats();
@@ -171,116 +160,141 @@ const AdminModule = {
     if (window.lucide) lucide.createIcons();
   },
 
-  // Pré-remplir le formulaire de gestion de compte administrateur
+  updateStats() {
+    const U = this.U;
+    const orders = App.orders || [];
+    const books = App.books || [];
+
+    let revenue = 0;
+    let digitalRevenue = 0;
+    let physicalRevenue = 0;
+
+    orders.forEach((order) => {
+      revenue += Number(order.total) || 0;
+      (order.items || []).forEach((item) => {
+        const amount = (Number(item.price) || 0) * (Number(item.quantity) || 0);
+        if (item.format === 'DIGITAL') digitalRevenue += amount;
+        else physicalRevenue += amount;
+      });
+    });
+
+    const digitalBase = digitalRevenue + physicalRevenue;
+    const digitalShare = digitalBase > 0 ? Math.round((digitalRevenue / digitalBase) * 100) : 0;
+
+    const revenueEl = document.getElementById('admin-stat-revenue');
+    const ordersEl = document.getElementById('admin-stat-orders');
+    const booksEl = document.getElementById('admin-stat-books');
+    const shareEl = document.getElementById('admin-stat-digital-share');
+
+    if (revenueEl) revenueEl.textContent = U.formatFCFA(revenue);
+    if (ordersEl) ordersEl.textContent = String(orders.length);
+    if (booksEl) booksEl.textContent = String(books.length);
+    if (shareEl) {
+      shareEl.textContent = digitalBase > 0
+        ? `${digitalShare} % e-book / ${100 - digitalShare} % papier`
+        : 'Aucune vente enregistrée';
+    }
+  },
+
   loadAdminProfileForm() {
     const admin = App.currentUser;
-    if (!admin) return;
+    if (!admin || admin.role !== 'admin') return;
 
     const nameInput = document.getElementById('adm-prof-name');
     const emailInput = document.getElementById('adm-prof-email');
     const phoneInput = document.getElementById('adm-prof-phone');
-    const passInput = document.getElementById('adm-prof-pass');
+    const currentPass = document.getElementById('adm-prof-current-pass');
+    const newPass = document.getElementById('adm-prof-pass');
 
-    if (nameInput) nameInput.value = admin.fullName || 'Noel Magbi';
-    if (emailInput) emailInput.value = admin.email || 'noelmagbi09@gmail.com';
-    if (phoneInput) phoneInput.value = admin.phone || '+225 05 46 42 88 48';
-    if (passInput) passInput.value = admin.password || 'admin';
+    if (nameInput) nameInput.value = admin.fullName || '';
+    if (emailInput) emailInput.value = admin.email || '';
+    if (phoneInput) phoneInput.value = admin.phone || '';
+    if (currentPass) currentPass.value = '';
+    if (newPass) {
+      newPass.value = '';
+      newPass.placeholder = 'Laisser vide pour conserver';
+    }
   },
 
-  // Enregistrer les modifications du profil administrateur
-  saveAdminProfile() {
+  async saveAdminProfile() {
+    if (!this.checkAdminAccess()) return;
+    const U = this.U;
+
     const name = document.getElementById('adm-prof-name').value.trim();
-    const email = document.getElementById('adm-prof-email').value.trim();
+    const email = document.getElementById('adm-prof-email').value.trim().toLowerCase();
     const phone = document.getElementById('adm-prof-phone').value.trim();
-    const pass = document.getElementById('adm-prof-pass').value.trim();
+    const currentPass = document.getElementById('adm-prof-current-pass').value;
+    const newPass = document.getElementById('adm-prof-pass').value;
 
-    if (!name || !email || !pass) {
-      App.showToast("Le nom, l'email et le mot de passe sont obligatoires.", "error");
-      return;
+    if (!U.isValidFullName(name)) return App.showToast('Nom invalide.', 'error');
+    if (!U.isValidEmail(email)) return App.showToast('Adresse email invalide.', 'error');
+    if (!U.normalizePhone(phone)) return App.showToast('Numéro de téléphone invalide (10 chiffres).', 'error');
+
+    const admin = App.users.find((user) => user.role === 'admin');
+    if (!admin) return App.showToast('Compte administrateur introuvable.', 'error');
+
+    // Le mot de passe est vérifié avant toute modification du profil.
+    if (newPass) {
+      if (!currentPass) return App.showToast('Saisissez votre mot de passe actuel pour le modifier.', 'error');
+      const result = await App.changeAdminPassword(currentPass, newPass, newPass);
+      if (!result.success) return App.showToast(result.message, 'error');
     }
 
-    if (App.currentUser) {
-      App.currentUser.fullName = name;
-      App.currentUser.email = email;
-      App.currentUser.phone = phone;
-      App.currentUser.password = pass;
-
-      // Mettre à jour dans la liste globale des utilisateurs
-      const idx = App.users.findIndex(u => u.id === App.currentUser.id || u.role === 'admin');
-      if (idx !== -1) {
-        App.users[idx] = { ...App.currentUser };
-        App.saveUsersToStorage();
-      }
-
-      App.saveSession();
-      App.showToast("Vos paramètres et mot de passe administrateur ont été mis à jour !", "success");
-    }
+    admin.fullName = name;
+    admin.email = email;
+    admin.phone = U.formatPhone(phone);
+    App.currentUser = admin;
+    App.saveUsersToStorage();
+    App.saveSession();
+    this.loadAdminProfileForm();
+    App.showToast(newPass ? 'Profil et mot de passe mis à jour.' : 'Profil administrateur mis à jour.', 'success');
   },
 
-  updateStats() {
-    const orders = App.orders || [];
-    const books = App.books || [];
-
-    let totalRevenue = 0;
-    let digitalRevenue = 0;
-    let physicalRevenue = 0;
-
-    orders.forEach(ord => {
-      ord.items.forEach(item => {
-        const itemTotal = item.price * item.quantity;
-        totalRevenue += itemTotal;
-        if (item.format === 'DIGITAL') digitalRevenue += itemTotal;
-        else physicalRevenue += itemTotal;
-      });
-    });
-
-    if (totalRevenue === 0) {
-      totalRevenue = 285000;
-      digitalRevenue = 175000;
-      physicalRevenue = 110000;
-    }
-
-    const digitalShare = totalRevenue > 0 ? Math.round((digitalRevenue / totalRevenue) * 100) : 60;
-    const physicalShare = 100 - digitalShare;
-
-    document.getElementById('admin-stat-revenue').textContent = `${totalRevenue.toLocaleString('fr-FR')} FCFA`;
-    document.getElementById('admin-stat-orders').textContent = `${orders.length > 0 ? orders.length + 18 : 24}`;
-    document.getElementById('admin-stat-books').textContent = books.length;
-    document.getElementById('admin-stat-digital-share').textContent = `${digitalShare}% E-book / ${physicalShare}% Papier`;
-  },
-
+  /* --------------------------------------------------------------- TABLEAU LIVRES */
   renderBooksTable() {
     const tbody = document.getElementById('admin-books-table-body');
     if (!tbody) return;
+    const U = this.U;
 
     tbody.innerHTML = '';
-    App.books.forEach(book => {
+
+    if (!App.books.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="6" class="py-8 px-4 text-center text-xs text-slate-500">
+          Aucun livre dans le catalogue. Utilisez « Mettre un livre en ligne » pour commencer.
+        </td></tr>`;
+      return;
+    }
+
+    App.books.forEach((book) => {
       const tr = document.createElement('tr');
-      tr.className = "border-b border-slate-100 hover:bg-slate-50 text-xs";
+      tr.className = 'border-b border-slate-100 hover:bg-slate-50 text-xs';
       tr.innerHTML = `
-        <td class="py-3 px-4 flex items-center gap-3">
-          <img src="${book.cover}" class="w-8 h-12 object-cover rounded shadow-sm shrink-0" alt="" />
-          <div>
-            <p class="font-bold text-slate-900">${book.title}</p>
-            <p class="text-slate-500">${book.author}</p>
-            ${book.digitalFileName ? `
-              <span class="inline-flex items-center gap-1 mt-0.5 text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-medium">
-                <i data-lucide="paperclip" class="w-3 h-3"></i> ${book.digitalFileName} (${book.digitalFileSizeFormatted || 'Fichier lié'})
-              </span>
-            ` : ''}
+        <td class="py-3 px-4">
+          <div class="flex items-center gap-3">
+            <img src="${U.escapeHtml(book.cover)}" class="w-8 h-12 object-cover rounded shadow-sm shrink-0" alt="" />
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 line-clamp-1">${U.escapeHtml(book.title)}</p>
+              <p class="text-slate-500 line-clamp-1">${U.escapeHtml(book.author)}</p>
+              ${book.digitalFileName ? `
+                <span class="inline-flex items-center gap-1 mt-0.5 text-[10px] text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">
+                  <i data-lucide="paperclip" class="w-3 h-3" aria-hidden="true"></i>
+                  <span class="line-clamp-1">${U.escapeHtml(book.digitalFileName)}</span>
+                  ${book.digitalFileSizeFormatted ? `(${U.escapeHtml(book.digitalFileSizeFormatted)})` : ''}
+                </span>
+              ` : ''}
+            </div>
           </div>
         </td>
         <td class="py-3 px-4">
           <span class="px-2 py-1 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
-            ${book.categoryName}
+            ${U.escapeHtml(book.categoryName)}
           </span>
         </td>
-        <td class="py-3 px-4">
-          <span class="font-semibold text-slate-700">${book.origin}</span>
-        </td>
-        <td class="py-3 px-4 font-mono font-semibold text-slate-800">
-          <div>E-book: ${book.digitalPrice ? book.digitalPrice.toLocaleString('fr-FR') + ' F' : '-'}</div>
-          <div class="text-amber-700">Papier: ${book.physicalPrice ? book.physicalPrice.toLocaleString('fr-FR') + ' F' : '-'}</div>
+        <td class="py-3 px-4 font-semibold text-slate-700">${U.escapeHtml(book.origin)}</td>
+        <td class="py-3 px-4 font-mono text-slate-800 whitespace-nowrap">
+          <div>E-book : ${book.digitalPrice ? U.formatFCFA(book.digitalPrice) : '—'}</div>
+          <div class="text-amber-700">Papier : ${book.physicalPrice ? U.formatFCFA(book.physicalPrice) : '—'}</div>
         </td>
         <td class="py-3 px-4">
           <span class="px-2 py-1 rounded-md font-bold ${book.stockQuantity > 5 ? 'bg-slate-100 text-slate-700' : 'bg-red-100 text-red-700'}">
@@ -289,11 +303,13 @@ const AdminModule = {
         </td>
         <td class="py-3 px-4 text-right">
           <div class="flex items-center justify-end gap-2">
-            <button class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Modifier" onclick="AdminModule.openBookModal('${book.id}')">
-              <i data-lucide="edit-3" class="w-4 h-4"></i>
+            <button type="button" class="p-1.5 text-blue-700 hover:bg-blue-50 rounded-lg transition" title="Modifier" aria-label="Modifier ${U.escapeHtml(book.title)}"
+              onclick="AdminModule.openBookModal('${book.id}')">
+              <i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i>
             </button>
-            <button class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition" title="Supprimer" onclick="AdminModule.deleteBook('${book.id}')">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <button type="button" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition" title="Supprimer" aria-label="Supprimer ${U.escapeHtml(book.title)}"
+              onclick="AdminModule.deleteBook('${book.id}')">
+              <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
             </button>
           </div>
         </td>
@@ -302,148 +318,20 @@ const AdminModule = {
     });
   },
 
-  renderOrdersTable() {
-    const tbody = document.getElementById('admin-orders-table-body');
-    if (!tbody) return;
-
-    tbody.innerHTML = '';
-    const orders = App.orders || [];
-
-    const displayOrders = orders.length > 0 ? orders : [
-      {
-        id: "MNE-2026-9104",
-        date: "Aujourd'hui à 11:42",
-        customer: { name: "Kouamé Jean-Marc", email: "j.kouame@gmail.com", phone: "+225 07 08 09 10", age: 24 },
-        paymentMethod: "WAVE",
-        paymentStatus: "PAYÉ (Confirmé)",
-        shippingStatus: "Expédié",
-        shippingCity: "Abidjan (Cocody)",
-        ebookSentByEmail: false,
-        total: "9 500 FCFA",
-        items: [{ book: { title: "Les Soleils des Indépendances" }, format: "DIGITAL", quantity: 1, price: 3000 }]
-      },
-      {
-        id: "MNE-2026-8842",
-        date: "Hier à 16:15",
-        customer: { name: "Aïcha Traoré", email: "aicha.t@yahoo.fr", phone: "+225 05 12 34 56", age: 29 },
-        paymentMethod: "ORANGE_MONEY",
-        paymentStatus: "PAYÉ (Confirmé)",
-        shippingStatus: "Livré",
-        shippingCity: "Yamoussoukro",
-        ebookSentByEmail: true,
-        total: "7 000 FCFA",
-        items: [{ book: { title: "L'Étrange Destin de Wangrin" }, format: "DIGITAL", quantity: 1, price: 2800 }]
-      }
-    ];
-
-    displayOrders.forEach(ord => {
-      const hasDigital = ord.items && ord.items.some(i => i.format === 'DIGITAL' || i.format === 'HYBRID');
-      const tr = document.createElement('tr');
-      tr.className = "border-b border-slate-100 hover:bg-slate-50 text-xs";
-      tr.innerHTML = `
-        <td class="py-3 px-4 font-mono font-bold text-slate-900">${ord.id}</td>
-        <td class="py-3 px-4 text-slate-500">${ord.date}</td>
-        <td class="py-3 px-4">
-          <p class="font-bold text-slate-800">${ord.customer.name} <span class="text-slate-400 font-normal">(${ord.customer.age ? ord.customer.age + ' ans' : 'Âge N/R'})</span></p>
-          <p class="text-[11px] text-slate-500">${ord.customer.email} • ${ord.customer.phone}</p>
-        </td>
-        <td class="py-3 px-4 font-semibold text-emerald-700">${ord.total}</td>
-        <td class="py-3 px-4">
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ord.paymentStatus.includes('PAYÉ') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-            ${ord.paymentMethod}
-          </span>
-        </td>
-        <td class="py-3 px-4">
-          ${hasDigital ? `
-            <div class="flex items-center gap-2">
-              ${ord.ebookSentByEmail ? `
-                <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded-md text-[10px] font-bold flex items-center gap-1">
-                  <i data-lucide="mail-check" class="w-3 h-3"></i> Envoyé par mail
-                </span>
-              ` : `
-                <button class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold flex items-center gap-1.5 shadow-sm transition" onclick="AdminModule.openSendEmailModal('${ord.id}')">
-                  <i data-lucide="send" class="w-3 h-3"></i> Envoyer l'E-book
-                </button>
-              `}
-            </div>
-          ` : `
-            <select class="px-2 py-1 bg-white border border-slate-200 rounded text-[11px] font-medium outline-none focus:ring-1 focus:ring-emerald-500" onchange="AdminModule.updateShippingStatus('${ord.id}', this.value)">
-              <option value="En préparation" ${ord.shippingStatus === 'En préparation' ? 'selected' : ''}>En préparation</option>
-              <option value="Expédié" ${ord.shippingStatus === 'Expédié' ? 'selected' : ''}>Expédié</option>
-              <option value="Livré" ${ord.shippingStatus === 'Livré' ? 'selected' : ''}>Livré</option>
-            </select>
-          `}
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-  },
-
-  activeEmailOrderId: null,
-  openSendEmailModal(orderId) {
-    this.activeEmailOrderId = orderId;
-    const order = (App.orders || []).find(o => o.id === orderId) || {
-      id: orderId,
-      customer: { name: "Client MN SERVIC", email: "client@gmail.com", phone: "+225 05 46 42 88 48", age: 26 },
-      items: [{ book: { title: "Livre Numérique" } }]
-    };
-
-    const bookTitles = order.items.map(i => i.book.title).join(", ");
-    const adminName = App.currentUser ? App.currentUser.fullName : "Noel Magbi";
-
-    document.getElementById('email-modal-recipient-name').textContent = order.customer.name;
-    document.getElementById('email-modal-recipient-email').value = order.customer.email;
-    document.getElementById('email-modal-subject').value = `[MN SERVIC EBOOK] Votre livre numérique : ${bookTitles} (Commande #${order.id})`;
-    document.getElementById('email-modal-message').value = `Bonjour ${order.customer.name},
-
-Je vous remercie personnellement pour votre commande sur MN SERVIC EBOOK !
-
-Votre paiement a bien été validé. Vous trouverez ci-joint votre exemplaire officiel de « ${bookTitles} ».
-
-En cas de besoin, vous pouvez me joindre directement sur WhatsApp au ${App.currentUser?.phone || '+225 05 46 42 88 48'}.
-
-Bonne lecture à vous !
-
-${adminName}
-Directeur Général - MN SERVIC EBOOK
-Côte d'Ivoire`;
-
-    document.getElementById('admin-email-modal').classList.remove('hidden');
-    if (window.lucide) lucide.createIcons();
-  },
-
-  confirmSendEbookEmail() {
-    const emailTo = document.getElementById('email-modal-recipient-email').value;
-    const btn = document.getElementById('email-modal-send-btn');
-    btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Envoi en cours...`;
-    btn.disabled = true;
-
-    setTimeout(() => {
-      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Envoyé !`;
-      btn.disabled = false;
-
-      const order = (App.orders || []).find(o => o.id === this.activeEmailOrderId);
-      if (order) {
-        order.ebookSentByEmail = true;
-        App.saveOrdersToStorage();
-      }
-
-      App.showToast(`E-book envoyé avec succès à ${emailTo} !`, "success");
-      document.getElementById('admin-email-modal').classList.add('hidden');
-      this.refreshView();
-    }, 900);
-  },
-
   openBookModal(bookId = null) {
-    this.editingBookId = bookId;
+    if (!this.checkAdminAccess()) return;
+
+    const U = this.U;
+    this.editingBookId = bookId ? U.sanitizeId(bookId) : null;
     this.stagedFile = null;
     this.displayFileBadge();
 
     const modal = document.getElementById('admin-book-modal');
     const titleEl = document.getElementById('admin-book-modal-title');
+    if (!modal) return;
 
-    if (bookId) {
-      const book = App.books.find(b => b.id === bookId);
+    if (this.editingBookId) {
+      const book = App.getBookById(this.editingBookId);
       if (!book) return;
       titleEl.textContent = "Modifier l'ouvrage";
       document.getElementById('b-title').value = book.title;
@@ -451,23 +339,25 @@ Côte d'Ivoire`;
       document.getElementById('b-category').value = book.category;
       document.getElementById('b-origin').value = book.origin;
       document.getElementById('b-cover').value = book.cover;
-      document.getElementById('b-digital-format').value = book.digitalFormat || 'PDF';
-      document.getElementById('b-digital-price').value = book.digitalPrice || 0;
-      document.getElementById('b-physical-price').value = book.physicalPrice || 0;
-      document.getElementById('b-stock').value = book.stockQuantity || 0;
-      document.getElementById('b-excerpt').value = book.excerpt || '';
-      document.getElementById('b-desc').value = book.description || '';
+      document.getElementById('b-digital-format').value = book.digitalFormat;
+      document.getElementById('b-digital-price').value = book.digitalPrice;
+      document.getElementById('b-physical-price').value = book.physicalPrice;
+      document.getElementById('b-stock').value = book.stockQuantity;
+      document.getElementById('b-excerpt').value = book.excerpt;
+      document.getElementById('b-desc').value = book.description;
 
       if (book.digitalFileName) {
         this.stagedFile = {
           name: book.digitalFileName,
-          sizeFormatted: book.digitalFileSizeFormatted || 'Fichier existant'
+          sizeFormatted: book.digitalFileSizeFormatted || 'Fichier existant',
+          size: 0
         };
         this.displayFileBadge();
       }
     } else {
-      titleEl.textContent = "Mettre un livre en ligne (Téléversement jusqu'à 1 Go)";
+      titleEl.textContent = "Mettre un livre en ligne (fichier jusqu'à 1 Go)";
       document.getElementById('admin-book-form').reset();
+      document.getElementById('b-cover').value = '';
     }
 
     modal.classList.remove('hidden');
@@ -475,60 +365,101 @@ Côte d'Ivoire`;
   },
 
   closeBookModal() {
-    document.getElementById('admin-book-modal').classList.add('hidden');
+    const modal = document.getElementById('admin-book-modal');
+    if (modal) modal.classList.add('hidden');
     this.editingBookId = null;
     this.stagedFile = null;
+    this.displayFileBadge();
   },
 
   saveBook() {
+    if (!this.checkAdminAccess()) return;
+    const U = this.U;
+
     const title = document.getElementById('b-title').value.trim();
     const author = document.getElementById('b-author').value.trim();
     const category = document.getElementById('b-category').value;
     const origin = document.getElementById('b-origin').value;
     const format = document.getElementById('b-digital-format').value;
-    const cover = document.getElementById('b-cover').value.trim() || "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600";
-    const digitalPrice = parseInt(document.getElementById('b-digital-price').value) || 0;
-    const physicalPrice = parseInt(document.getElementById('b-physical-price').value) || 0;
-    const stockQuantity = parseInt(document.getElementById('b-stock').value) || 0;
+    const cover = U.sanitizeImageUrl(document.getElementById('b-cover').value.trim(), FALLBACK_COVER);
+    const digitalPrice = Math.max(0, Math.round(Number(document.getElementById('b-digital-price').value) || 0));
+    const physicalPrice = Math.max(0, Math.round(Number(document.getElementById('b-physical-price').value) || 0));
+    const stockQuantity = Math.max(0, Math.round(Number(document.getElementById('b-stock').value) || 0));
     const excerpt = document.getElementById('b-excerpt').value.trim();
     const description = document.getElementById('b-desc').value.trim();
 
-    const categoryObj = CATEGORIES.find(c => c.id === category);
-    const categoryName = categoryObj ? categoryObj.name : "Général";
+    if (title.length < 2 || title.length > 255) return App.showToast('Titre invalide (2 à 255 caractères).', 'error');
+    if (!U.isValidFullName(author)) return App.showToast('Nom de l’auteur invalide.', 'error');
+    if (digitalPrice <= 0 && physicalPrice <= 0) {
+      return App.showToast('Indiquez au moins un prix (e-book ou papier).', 'error');
+    }
+    if (description.length < 20) return App.showToast('Ajoutez une description d’au moins 20 caractères.', 'error');
+    if (physicalPrice > 0 && stockQuantity <= 0) {
+      App.showToast('Stock papier à 0 : le livre papier ne sera pas proposé à la vente.', 'info');
+    }
 
-    const digitalFileName = this.stagedFile ? this.stagedFile.name : `${title.replace(/\s+/g, '_')}.${format.toLowerCase()}`;
-    const digitalFileSizeFormatted = this.stagedFile ? this.stagedFile.sizeFormatted : "15.0 Mo";
+    const categoryMeta = CATEGORIES.find((item) => item.id === category);
+    const categoryName = categoryMeta ? categoryMeta.name : 'Général';
+
+    const digitalFileName = this.stagedFile
+      ? this.stagedFile.name
+      : `${U.slugify(title) || 'livre'}.${String(format).toLowerCase()}`;
+    const digitalFileSizeFormatted = this.stagedFile && this.stagedFile.sizeFormatted
+      ? this.stagedFile.sizeFormatted
+      : 'À téléverser';
 
     if (this.editingBookId) {
-      const index = App.books.findIndex(b => b.id === this.editingBookId);
-      if (index !== -1) {
-        App.books[index] = {
-          ...App.books[index],
-          title, author, category, categoryName, origin, cover,
-          digitalFormat: format,
-          digitalPrice, physicalPrice, stockQuantity, excerpt, description,
-          digitalFileName, digitalFileSizeFormatted
-        };
-        App.showToast("Livre et fichier mis à jour avec succès !", "success");
-      }
+      const index = App.books.findIndex((book) => book.id === this.editingBookId);
+      if (index === -1) return App.showToast('Livre introuvable.', 'error');
+      App.books[index] = Object.assign({}, App.books[index], {
+        title,
+        author,
+        category,
+        categoryName,
+        origin,
+        cover,
+        digitalFormat: ['PDF', 'EPUB', 'MOBI', 'AUDIO'].includes(format) ? format : 'PDF',
+        digitalPrice,
+        physicalPrice,
+        stockQuantity,
+        excerpt: excerpt || App.books[index].excerpt,
+        description,
+        digitalFileName,
+        digitalFileSizeFormatted,
+        isDigital: digitalPrice > 0,
+        isPhysical: physicalPrice > 0
+      });
+      App.showToast('Livre et fichier mis à jour avec succès.', 'success');
     } else {
       const newBook = {
-        id: `mne-bk-${Date.now().toString().slice(-4)}`,
-        title, author, category, categoryName, origin, cover,
-        digitalFormat: format,
-        digitalPrice, physicalPrice, stockQuantity, excerpt, description,
-        digitalFileName, digitalFileSizeFormatted,
+        id: U.uid('mne-bk'),
+        title,
+        author,
+        category,
+        categoryName,
+        origin,
+        cover,
+        digitalFormat: ['PDF', 'EPUB', 'MOBI', 'AUDIO'].includes(format) ? format : 'PDF',
+        digitalPrice,
+        physicalPrice,
+        stockQuantity,
+        excerpt: excerpt || 'Extrait non disponible pour cet ouvrage.',
+        description,
+        digitalFileName,
+        digitalFileSizeFormatted,
         isDigital: digitalPrice > 0,
         isPhysical: physicalPrice > 0,
-        rating: 5.0,
-        reviewsCount: 1,
+        rating: 5,
+        reviewsCount: 0,
         pages: 200,
-        publisher: "MN Publishing",
+        publisher: 'MN Publishing',
+        publicationYear: new Date().getFullYear(),
+        language: 'Français',
         isBestseller: false,
         isFeatured: true
       };
       App.books.unshift(newBook);
-      App.showToast(`Livre « ${title} » mis en ligne avec succès !`, "success");
+      App.showToast(`Livre « ${title} » mis en ligne.`, 'success');
     }
 
     App.saveBooksToStorage();
@@ -538,21 +469,180 @@ Côte d'Ivoire`;
   },
 
   deleteBook(bookId) {
-    if (confirm("Êtes-vous sûr de vouloir retirer ce livre du catalogue ?")) {
-      App.books = App.books.filter(b => b.id !== bookId);
-      App.saveBooksToStorage();
-      this.refreshView();
-      App.renderCatalogue();
-      App.showToast("Livre supprimé du catalogue.", "info");
+    if (!this.checkAdminAccess()) return;
+    const book = App.getBookById(bookId);
+    if (!book) return;
+
+    if (!window.confirm(`Retirer « ${book.title} » du catalogue ? Cette action est irréversible.`)) return;
+
+    App.books = App.books.filter((item) => item.id !== book.id);
+    App.cart = App.cart.filter((line) => line.bookId !== book.id);
+    App.wishlist = App.wishlist.filter((id) => id !== book.id);
+    App.saveBooksToStorage();
+    App.saveCartToStorage();
+    App.saveWishlistToStorage();
+    this.refreshView();
+    App.renderCatalogue();
+    App.showToast('Livre supprimé du catalogue.', 'info');
+  },
+
+  /* ------------------------------------------------------------- COMMANDES */
+  renderOrdersTable() {
+    const tbody = document.getElementById('admin-orders-table-body');
+    if (!tbody) return;
+    const U = this.U;
+    const orders = App.orders || [];
+
+    tbody.innerHTML = '';
+
+    if (!orders.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="py-10 px-4 text-center">
+            <p class="text-sm font-semibold text-slate-700">Aucune commande pour le moment</p>
+            <p class="text-xs text-slate-500 mt-1">Les commandes passées par vos clients apparaîtront ici automatiquement.</p>
+          </td>
+        </tr>`;
+      return;
     }
+
+    orders.forEach((order) => {
+      const hasDigital = (order.items || []).some((item) => item.format !== 'PHYSICAL');
+      const isPaid = /pay[ée]|confirm/i.test(order.paymentStatus) && !/attente/i.test(order.paymentStatus);
+      const tr = document.createElement('tr');
+      tr.className = 'border-b border-slate-100 hover:bg-slate-50 text-xs align-top';
+      tr.innerHTML = `
+        <td class="py-3 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">${U.escapeHtml(order.id)}</td>
+        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${U.escapeHtml(order.date)}</td>
+        <td class="py-3 px-4">
+          <p class="font-bold text-slate-800">${U.escapeHtml(order.customer.name)}
+            <span class="text-slate-500 font-normal">(${order.customer.age ? `${order.customer.age} ans` : 'âge non renseigné'})</span>
+          </p>
+          <p class="text-[11px] text-slate-500">${U.escapeHtml(order.customer.email)}</p>
+          <p class="text-[11px] text-slate-500">${U.escapeHtml(order.customer.phone)}</p>
+          <p class="text-[11px] text-slate-500 mt-1">
+            ${(order.items || []).map((item) => `${U.escapeHtml(item.title || 'Livre')} ×${item.quantity}`).join(', ')}
+          </p>
+        </td>
+        <td class="py-3 px-4 font-semibold text-emerald-700 whitespace-nowrap">${U.formatFCFA(order.total)}</td>
+        <td class="py-3 px-4">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+            ${U.escapeHtml(order.paymentMethodLabel || order.paymentMethod)}
+          </span>
+          <p class="text-[10px] text-slate-500 mt-1">${U.escapeHtml(order.paymentStatus)}</p>
+        </td>
+        <td class="py-3 px-4">
+          ${hasDigital ? `
+            ${order.ebookSentByEmail ? `
+              <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded-md text-[10px] font-bold inline-flex items-center gap-1">
+                <i data-lucide="mail-check" class="w-3 h-3" aria-hidden="true"></i> Envoyé par email
+              </span>
+            ` : `
+              <button type="button" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold inline-flex items-center gap-1.5 shadow-sm transition"
+                onclick="AdminModule.openSendEmailModal('${order.id}')">
+                <i data-lucide="send" class="w-3 h-3" aria-hidden="true"></i> Envoyer l'e-book
+              </button>
+            `}
+          ` : ''}
+
+          ${order.shippingStatus && order.shippingStatus !== 'Numérique' ? `
+            <select class="mt-2 px-2 py-1 bg-white border border-slate-200 rounded text-[11px] font-medium outline-none focus:ring-1 focus:ring-emerald-500"
+              aria-label="Statut de livraison de la commande ${U.escapeHtml(order.id)}"
+              onchange="AdminModule.updateShippingStatus('${U.escapeHtml(order.id)}', this.value)">
+              ${['En préparation', 'Expédié', 'Livré'].map((status) => `
+                <option value="${status}" ${order.shippingStatus === status ? 'selected' : ''}>${status}</option>
+              `).join('')}
+            </select>
+          ` : ''}
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    if (window.lucide) lucide.createIcons();
   },
 
   updateShippingStatus(orderId, newStatus) {
-    const order = App.orders.find(o => o.id === orderId);
+    if (!this.checkAdminAccess()) return;
+    const allowed = ['En préparation', 'Expédié', 'Livré'];
+    if (!allowed.includes(newStatus)) return;
+
+    const order = App.orders.find((item) => item.id === orderId);
+    if (!order) return;
+
+    order.shippingStatus = newStatus;
+    App.saveOrdersToStorage();
+    App.showToast(`Statut de la commande mis à jour : ${newStatus}.`, 'success');
+  },
+
+  /* -------------------------------------------------------- ENVOI E-BOOK EMAIL */
+  openSendEmailModal(orderId) {
+    if (!this.checkAdminAccess()) return;
+    const U = this.U;
+
+    const order = App.orders.find((item) => item.id === orderId);
+    if (!order) return App.showToast('Commande introuvable.', 'error');
+
+    this.activeEmailOrderId = order.id;
+    const bookTitles = (order.items || [])
+      .filter((item) => item.format !== 'PHYSICAL')
+      .map((item) => item.title)
+      .filter(Boolean)
+      .join(', ') || 'Livre numérique';
+    const adminName = App.currentUser ? App.currentUser.fullName : 'Noel Magbi';
+    const adminPhone = App.currentUser ? App.currentUser.phone : '+225 05 46 42 88 48';
+
+    document.getElementById('email-modal-recipient-name').textContent = order.customer.name;
+    document.getElementById('email-modal-recipient-email').value = order.customer.email;
+    document.getElementById('email-modal-subject').value =
+      `[MN SERVIC EBOOK] Votre livre numérique : ${bookTitles} (commande ${order.id})`;
+    document.getElementById('email-modal-message').value =
+`Bonjour ${order.customer.name},
+
+Je vous remercie personnellement pour votre commande sur MN SERVIC EBOOK.
+
+Votre commande ${order.id} est enregistrée. Vous trouverez ci-joint votre exemplaire officiel de « ${bookTitles} ».
+
+En cas de besoin, vous pouvez me joindre directement sur WhatsApp au ${adminPhone}.
+
+Bonne lecture !
+
+${adminName}
+Directeur Général - MN SERVIC EBOOK
+Abidjan / Yamoussoukro, Côte d'Ivoire`;
+
+    document.getElementById('admin-email-modal').classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+  },
+
+  closeEmailModal() {
+    const modal = document.getElementById('admin-email-modal');
+    if (modal) modal.classList.add('hidden');
+    this.activeEmailOrderId = null;
+  },
+
+  confirmSendEbookEmail() {
+    if (!this.checkAdminAccess()) return;
+    const U = this.U;
+
+    const emailTo = document.getElementById('email-modal-recipient-email').value.trim();
+    const subject = document.getElementById('email-modal-subject').value.trim();
+    const message = document.getElementById('email-modal-message').value;
+
+    if (!U.isValidEmail(emailTo)) return App.showToast('Adresse email du destinataire invalide.', 'error');
+    if (!subject) return App.showToast('Le sujet du message est vide.', 'error');
+
+    const mailto = `mailto:${encodeURIComponent(emailTo)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    window.location.href = mailto;
+
+    const order = App.orders.find((item) => item.id === this.activeEmailOrderId);
     if (order) {
-      order.shippingStatus = newStatus;
+      order.ebookSentByEmail = true;
       App.saveOrdersToStorage();
-      App.showToast(`Statut de la commande mis à jour : ${newStatus}`, "success");
     }
+
+    App.showToast(`Votre messagerie s'ouvre pour ${emailTo}. Joignez le fichier puis envoyez.`, 'info');
+    this.closeEmailModal();
+    this.refreshView();
   }
 };

@@ -1,109 +1,205 @@
+'use strict';
+
 const express = require('express');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { PDFDocument, StandardFonts, rgb } = require('pdf-lib');
+const store = require('../lib/store');
+const catalog = require('../lib/catalog');
+const config = require('../lib/config');
+const { signDownloadToken, verifyDownloadToken } = require('../lib/security');
+const { requireAuth } = require('../middleware/auth');
+
 const router = express.Router();
-const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
-const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
 
-// Générer un jeton de téléchargement temporaire (valide 5 minutes)
-router.post('/generate-token', async (req, res) => {
-  try {
-    const { userId, bookId, orderId } = req.body;
+function isAdmin(user) {
+  return Boolean(user && (user.role === 'ADMIN' || user.role === 'admin'));
+}
 
-    if (!userId || !bookId || !orderId) {
-      return res.status(400).json({ error: 'Identifiants requis pour générer le lien' });
-    }
+function safeAttachmentName(name, fallback = 'livre.pdf') {
+  const base = path.basename(String(name || fallback));
+  return base.replace(/[^A-Za-z0-9._-]/g, '_') || fallback;
+}
 
-    const token = crypto.randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
-
-    res.json({
-      success: true,
-      downloadUrl: `${process.env.API_BASE_URL || 'http://localhost:5000'}/api/downloads/file/${token}`,
-      expiresAt: expiresAt.toISOString()
-    });
-  } catch (error) {
-    res.status(500).json({ error: 'Erreur génération du lien' });
+/**
+ * Génère un lien de téléchargement signé, valable quelques minutes.
+ * Vérifie : commande existante, propriétaire, paiement confirmé, livre numérique.
+ */
+router.post('/generate-token', requireAuth, (req, res) => {
+  const { orderId, bookId } = req.body || {};
+  if (!orderId || !bookId) {
+    return res.status(400).json({ error: 'orderId et bookId sont requis.' });
   }
+
+  const order = store.orders.findById(orderId);
+  if (!order) return res.status(404).json({ error: 'Commande introuvable.' });
+
+  if (!isAdmin(req.user) && order.userId !== req.user.id) {
+    return res.status(403).json({ error: 'Cette commande ne vous appartient pas.' });
+  }
+
+  if (order.paymentStatus !== 'PAID') {
+    return res.status(402).json({ error: 'Le paiement de cette commande n’est pas encore confirmé.', paymentStatus: order.paymentStatus });
+  }
+
+  const item = order.items.find((line) => line.bookId === bookId);
+  if (!item) return res.status(404).json({ error: 'Ce livre ne fait pas partie de la commande.' });
+  if (item.format === 'PHYSICAL') {
+    return res.status(400).json({ error: 'Cette commande concerne un livre papier, sans fichier numérique.' });
+  }
+
+  const file = store.all('files').find((entry) => entry.bookId === bookId);
+  if (!file || !fs.existsSync(path.join(config.uploadDir, file.storedName))) {
+    return res.status(409).json({ error: 'Le fichier de ce livre n’a pas encore été téléversé par l’administrateur.' });
+  }
+
+  const book = catalog.getBook(bookId);
+  const token = signDownloadToken({ orderId: order.id, bookId, userId: order.userId || req.user.id });
+
+  store.downloads.create({
+    token,
+    orderId: order.id,
+    bookId,
+    userId: req.user.id,
+    downloadCount: 0,
+    maxDownloads: config.maxDownloadsPerToken,
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + config.downloadTokenTtlSeconds * 1000).toISOString(),
+    ip: req.ip
+  });
+
+  return res.json({
+    success: true,
+    downloadUrl: `${config.apiBaseUrl}/api/downloads/file/${token}`,
+    expiresInSeconds: config.downloadTokenTtlSeconds,
+    fileName: safeAttachmentName(file.originalName || (book && book.digitalFileName)),
+    maxDownloads: config.maxDownloadsPerToken
+  });
 });
 
-// Télécharger le fichier avec application dynamique du filigrane anti-piratage (Watermark DRM)
+/** Ajoute un filigrane identifiant l'acheteur sur chaque page du PDF. */
+async function watermarkPdf(buffer, { email, orderNumber, bookTitle }) {
+  const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const pages = pdf.getPages();
+  const label = `MN SERVIC EBOOK — Licence personnelle ${email} — Commande ${orderNumber}`;
+
+  pages.forEach((page) => {
+    const { width } = page.getSize();
+    const fontSize = 7;
+    const maxWidth = width - 60;
+    let text = label;
+    while (font.widthOfTextAtSize(text, fontSize) > maxWidth && text.length > 10) {
+      text = text.slice(0, -4);
+    }
+    page.drawText(text, {
+      x: 30,
+      y: 18,
+      size: fontSize,
+      font,
+      color: rgb(0.42, 0.45, 0.5),
+      opacity: 0.8
+    });
+    if (bookTitle) {
+      page.drawText(String(bookTitle).slice(0, 80), {
+        x: 30,
+        y: 28,
+        size: 7,
+        font,
+        color: rgb(0.6, 0.62, 0.66),
+        opacity: 0.7
+      });
+    }
+  });
+
+  pdf.setProducer('MN SERVIC EBOOK');
+  pdf.setSubject(`Exemplaire licencié — ${orderNumber}`);
+  return Buffer.from(await pdf.save());
+}
+
+/** Téléchargement du fichier protégé par jeton signé. */
 router.get('/file/:token', async (req, res) => {
-  try {
-    const { token } = req.params;
-
-    // Simulation / Vérification du token en base de données
-    // Récupération des métadonnées acheteur :
-    const buyerName = req.query.name || "Client MN SERVIC EBOOK";
-    const buyerEmail = req.query.email || "noelmagbi09@gmail.com";
-    const orderRef = req.query.order || "MNE-2026-DEMO";
-    const bookTitle = req.query.title || "Livre Numérique";
-
-    // Création d'un document PDF sécurisé avec tatouage numérique
-    const pdfDoc = await PDFDocument.create();
-    const page = pdfDoc.addPage([595.28, 841.89]); // Format A4 standard
-    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-
-    // En-tête du document
-    page.drawText('MN SERVIC EBOOK - Exemplaire Officiel Numérique', {
-      x: 50,
-      y: 800,
-      size: 16,
-      font: fontBold,
-      color: rgb(0.08, 0.45, 0.35), // Vert émeraude MN Servic
-    });
-
-    page.drawText(`Titre : ${bookTitle}`, {
-      x: 50,
-      y: 760,
-      size: 14,
-      font: fontBold,
-      color: rgb(0.1, 0.1, 0.1),
-    });
-
-    page.drawText('Merci pour votre commande sur MN SERVIC EBOOK !', {
-      x: 50,
-      y: 720,
-      size: 11,
-      font: font,
-      color: rgb(0.3, 0.3, 0.3),
-    });
-
-    const bodyText = `Cet e-book est protégé par les lois internationales sur la propriété intellectuelle.
-Votre licence de lecture est personnelle, non transférable et protégée par un tatouage numérique.
-Pour toute assistance ou question relative à votre achat, contactez le service client :
-WhatsApp : +225 05 46 42 88 48 | Email : noelmagbi09@gmail.com`;
-
-    page.drawText(bodyText, {
-      x: 50,
-      y: 650,
-      size: 10,
-      lineHeight: 16,
-      font: font,
-      color: rgb(0.2, 0.2, 0.2),
-    });
-
-    // TATOUAGE NUMÉRIQUE (WATERMARK ANTI-PIRATAGE) EN PIED DE PAGE
-    const watermarkText = `[LICENCE PERSONNELLE] Acheteur : ${buyerName} (${buyerEmail}) | Commande #${orderRef} | Réf: MN-SECURE-${token.substring(0, 8)}`;
-    
-    page.drawText(watermarkText, {
-      x: 40,
-      y: 30,
-      size: 8,
-      font: font,
-      color: rgb(0.6, 0.1, 0.1), // Rougeâtre discret pour dissuasion
-    });
-
-    const pdfBytes = await pdfDoc.save();
-
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${bookTitle.replace(/[^a-zA-Z0-9]/g, '_')}_secure.pdf"`);
-    res.send(Buffer.from(pdfBytes));
-  } catch (error) {
-    console.error('Erreur téléchargement sécurisé:', error);
-    res.status(500).send('Erreur lors de la génération sécurisée du fichier.');
+  const payload = verifyDownloadToken(req.params.token);
+  if (!payload) {
+    return res.status(401).json({ error: 'Lien de téléchargement invalide ou expiré. Générez-en un nouveau.' });
   }
+
+  const record = store.downloads.findByToken(req.params.token);
+  if (!record) return res.status(404).json({ error: 'Téléchargement introuvable.' });
+
+  if (record.downloadCount >= (record.maxDownloads || config.maxDownloadsPerToken)) {
+    return res.status(429).json({ error: 'Nombre maximal de téléchargements atteint pour ce lien.' });
+  }
+
+  const order = store.orders.findById(payload.orderId);
+  if (!order || order.paymentStatus !== 'PAID') {
+    return res.status(402).json({ error: 'Paiement non confirmé : téléchargement refusé.' });
+  }
+
+  const file = store.all('files').find((entry) => entry.bookId === payload.bookId);
+  if (!file) return res.status(404).json({ error: 'Fichier introuvable.' });
+
+  const absolutePath = path.join(config.uploadDir, file.storedName);
+  if (!fs.existsSync(absolutePath)) return res.status(404).json({ error: 'Fichier introuvable sur le serveur.' });
+
+  store.downloads.update(record.id, {
+    downloadCount: (record.downloadCount || 0) + 1,
+    lastDownloadedAt: new Date().toISOString(),
+    lastIp: req.ip
+  });
+  store.audit.record({ action: 'download.file', orderId: order.id, bookId: payload.bookId, ip: req.ip });
+
+  const isPdf = path.extname(file.storedName).toLowerCase() === '.pdf';
+  const downloadName = safeAttachmentName(file.originalName || `${payload.bookId}.pdf`);
+
+  if (isPdf) {
+    try {
+      const watermarked = await watermarkPdf(fs.readFileSync(absolutePath), {
+        email: order.customer.email,
+        orderNumber: order.orderNumber,
+        bookTitle: order.items.find((item) => item.bookId === payload.bookId)?.title
+      });
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+      res.setHeader('Content-Length', watermarked.length);
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.end(watermarked);
+    } catch (error) {
+      console.warn('[downloads] Filigrane impossible, envoi du fichier original :', error.message);
+    }
+  }
+
+  res.setHeader('Content-Type', file.mimeType || 'application/octet-stream');
+  res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  return fs.createReadStream(absolutePath).pipe(res);
+});
+
+/** Historique des téléchargements d'une commande (administrateur ou propriétaire). */
+router.get('/order/:orderId', requireAuth, (req, res) => {
+  const order = store.orders.findById(req.params.orderId);
+  if (!order) return res.status(404).json({ error: 'Commande introuvable.' });
+  if (!isAdmin(req.user) && order.userId !== req.user.id) {
+    return res.status(403).json({ error: 'Accès refusé.' });
+  }
+
+  const entries = store.downloads.all()
+    .filter((entry) => entry.orderId === order.id)
+    .map((entry) => ({
+      bookId: entry.bookId,
+      downloadCount: entry.downloadCount,
+      maxDownloads: entry.maxDownloads,
+      createdAt: entry.createdAt,
+      expiresAt: entry.expiresAt
+    }));
+
+  return res.json({ orderId: order.id, downloads: entries });
 });
 
 module.exports = router;
+module.exports.watermarkPdf = watermarkPdf;
+
+// Conserve l'import de crypto pour de futures signatures locales.
+void crypto;

@@ -1,0 +1,248 @@
+{
+  "generatedAt": "2026-12-21T06:02:14.845Z",
+  "source": "js/books-data.js",
+  "categories": [
+    {
+      "id": "all",
+      "name": "Tous les livres"
+    },
+    {
+      "id": "africaine",
+      "name": "Littérature Africaine"
+    },
+    {
+      "id": "europeenne",
+      "name": "Littérature Européenne"
+    },
+    {
+      "id": "bd",
+      "name": "BD & Jeunesse"
+    },
+    {
+      "id": "dev-perso",
+      "name": "Formation & Entrepreneuriat"
+    },
+    {
+      "id": "sante",
+      "name": "Santé & Bien-être"
+    },
+    {
+      "id": "cuisine",
+      "name": "Cuisine & Saveurs"
+    },
+    {
+      "id": "spiritualite",
+      "name": "Spiritualité & Foi"
+    },
+    {
+      "id": "dictionnaire",
+      "name": "Dictionnaires & Référence"
+    }
+  ],
+  "books": [
+    {
+      "id": "mne-bk-001",
+      "title": "Les Soleils des Indépendances",
+      "author": "Ahmadou Kourouma",
+      "category": "africaine",
+      "categoryName": "Littérature Africaine",
+      "origin": "Africaine",
+      "description": "Chef-d'œuvre incontournable de la littérature ivoirienne et africaine. Fama Doumbouya, prince déchu de la lignée des Horodougou, se retrouve confronté à la désillusion des indépendances et aux bouleversements de la société moderne.",
+      "cover": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 3000,
+      "physicalPrice": 6500,
+      "stockQuantity": 24,
+      "digitalFormat": "PDF",
+      "digitalFileName": "Les_Soleils_des_Independances_Kourouma.pdf"
+    },
+    {
+      "id": "mne-bk-002",
+      "title": "L'Étrange Destin de Wangrin",
+      "author": "Amadou Hampâté Bâ",
+      "category": "africaine",
+      "categoryName": "Littérature Africaine",
+      "origin": "Africaine",
+      "description": "Grand Prix littéraire d'Afrique Noire. L'histoire truculente, mystérieuse et fascinante d'un interprète colonial doué d'une intelligence diabolique et initié aux secrets de la géomancie bambara.",
+      "cover": "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 2800,
+      "physicalPrice": 7000,
+      "stockQuantity": 18,
+      "digitalFormat": "EPUB",
+      "digitalFileName": "L_Etrange_Destin_de_Wangrin.epub"
+    },
+    {
+      "id": "mne-bk-003",
+      "title": "Aya de Yopougon (Tome 1)",
+      "author": "Marguerite Abouet & Clément Oubrerie",
+      "category": "bd",
+      "categoryName": "Bandes Dessinées & Jeunesse",
+      "origin": "Africaine",
+      "description": "La bande dessinée ivoirienne la plus célèbre au monde ! À la fin des années 1970 à Abidjan, dans le quartier populaire et vibrant de Yopougon (Yop City), suivez les aventures d'Aya, 19 ans, et de ses amies Adjoua et Bintou.",
+      "cover": "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 3500,
+      "physicalPrice": 8500,
+      "stockQuantity": 30,
+      "digitalFormat": "PDF",
+      "digitalFileName": "Aya_de_Yopougon_Tome1_HD.pdf"
+    },
+    {
+      "id": "mne-bk-004",
+      "title": "Guide Complet des Plantes Médicinales de Côte d'Ivoire",
+      "author": "Dr. Koffi Kouakou & Pr. Marie Bamba",
+      "category": "sante",
+      "categoryName": "Santé & Bien-être",
+      "origin": "Africaine",
+      "description": "Une encyclopédie pratique et scientifique sur les vertus thérapeutiques des plantes tropicales ivoiriennes : Kinkeliba, Moringa, feuille de Corossol, Djeka, et racines traditionnelles.",
+      "cover": "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 4000,
+      "physicalPrice": 10000,
+      "stockQuantity": 15,
+      "digitalFormat": "PDF",
+      "digitalFileName": "Encyclopedie_Plantes_Medicinales_CI_2024.pdf"
+    },
+    {
+      "id": "mne-bk-005",
+      "title": "Les Secrets de la Gastronomie Ivoirienne",
+      "author": "Chef Aya Konan",
+      "category": "cuisine",
+      "categoryName": "Cuisine & Saveurs",
+      "origin": "Africaine",
+      "description": "Plus de 70 recettes authentiques illustrées pas-à-pas : Garba au thon frais façon Treichville, Alloco et sauce pimentée, Sauce Graine onctueuse, Gouagouassou, Kédjénou de poulet en canari de terre cuite.",
+      "cover": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 3500,
+      "physicalPrice": 9000,
+      "stockQuantity": 20,
+      "digitalFormat": "PDF",
+      "digitalFileName": "Livre_Recettes_Gastronomie_Ivoirienne_HD.pdf"
+    },
+    {
+      "id": "mne-bk-006",
+      "title": "Entreprendre et Réussir en Afrique : Le Guide Pratique",
+      "author": "Noel Magbi",
+      "category": "dev-perso",
+      "categoryName": "Formation & Entrepreneuriat",
+      "origin": "Africaine",
+      "description": "Le manuel de référence pour créer et développer un business rentable en Côte d'Ivoire et dans la sous-région : financements, vente mobile, logistique locale, et gestion de trésorerie.",
+      "cover": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 4500,
+      "physicalPrice": 12000,
+      "stockQuantity": 40,
+      "digitalFormat": "PDF",
+      "digitalFileName": "Entreprendre_et_Reussir_en_Afrique_Noel_Magbi.pdf"
+    },
+    {
+      "id": "mne-bk-007",
+      "title": "Le Petit Prince",
+      "author": "Antoine de Saint-Exupéry",
+      "category": "europeenne",
+      "categoryName": "Littérature Européenne",
+      "origin": "Européenne",
+      "description": "Le conte philosophique universel le plus traduit au monde. Une méditation poétique sur l'amour, l'amitié, le sens de l'existence et l'enfance éternelle.",
+      "cover": "https://images.unsplash.com/photo-1532012164546-f432f2e3777f?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 2000,
+      "physicalPrice": 5000,
+      "stockQuantity": 25,
+      "digitalFormat": "EPUB",
+      "digitalFileName": "Le_Petit_Prince_Saint_Exupery.epub"
+    },
+    {
+      "id": "mne-bk-008",
+      "title": "L'Étranger",
+      "author": "Albert Camus",
+      "category": "europeenne",
+      "categoryName": "Littérature Européenne",
+      "origin": "Européenne",
+      "description": "Le roman culte d'Albert Camus, prix Nobel de littérature. Meursault, un homme apparemment impassible face au monde, se retrouve pris dans l'engrenage absurde de la justice des hommes.",
+      "cover": "https://images.unsplash.com/photo-1495640388908-05fa85288e61?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 2500,
+      "physicalPrice": 6000,
+      "stockQuantity": 12,
+      "digitalFormat": "PDF",
+      "digitalFileName": "L_Etranger_Albert_Camus.pdf"
+    },
+    {
+      "id": "mne-bk-009",
+      "title": "Dictionnaire Pratique Français - Dioula & Baoulé",
+      "author": "Institut de Linguistique Appliquée d'Abidjan",
+      "category": "dictionnaire",
+      "categoryName": "Dictionnaires & Références",
+      "origin": "Africaine",
+      "description": "Ouvrage de référence pédagogique indispensable pour les élèves, fonctionnaires, commerçants et passionnés de langues nationales ivoiriennes. Plus de 12 000 entrées avec phonétique et expressions courantes.",
+      "cover": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 5000,
+      "physicalPrice": 14000,
+      "stockQuantity": 10,
+      "digitalFormat": "PDF",
+      "digitalFileName": "Dictionnaire_Francais_Dioula_Baoule_Complet.pdf"
+    },
+    {
+      "id": "mne-bk-010",
+      "title": "Prières et Méditations pour la Paix du Cœur",
+      "author": "Pasteur Emmanuel Brou",
+      "category": "spiritualite",
+      "categoryName": "Spiritualité & Foi",
+      "origin": "Africaine",
+      "description": "365 jours de réflexions spirituelles, d'enseignements bibliques et de prières de délivrance pour surmonter les épreuves, fortifier sa famille et marcher dans la victoire divine.",
+      "cover": "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 3000,
+      "physicalPrice": 7500,
+      "stockQuantity": 35,
+      "digitalFormat": "PDF",
+      "digitalFileName": "Prieres_et_Meditations_365_Jours.pdf"
+    },
+    {
+      "id": "mne-bk-011",
+      "title": "Une si longue lettre",
+      "author": "Mariama Bâ",
+      "category": "africaine",
+      "categoryName": "Littérature Africaine",
+      "origin": "Africaine",
+      "description": "Un monument de la littérature féminine africaine. À travers une confession épistolaire poignante, Ramatoulaye livre son combat pour la dignité, l'indépendance et la vérité.",
+      "cover": "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 2500,
+      "physicalPrice": 6000,
+      "stockQuantity": 14,
+      "digitalFormat": "PDF",
+      "digitalFileName": "Une_si_longue_lettre_Mariama_Ba.pdf"
+    },
+    {
+      "id": "mne-bk-012",
+      "title": "Tout s'effondre (Things Fall Apart)",
+      "author": "Chinua Achebe",
+      "category": "africaine",
+      "categoryName": "Littérature Africaine",
+      "origin": "Africaine",
+      "description": "Le chef-d'œuvre fondateur de la littérature africaine moderne. L'épopée d'Okonkwo, fier guerrier Igbo dont le monde séculaire est bouleversé par l'arrivée des missionnaires et colonisateurs britanniques.",
+      "cover": "https://images.unsplash.com/photo-1476275466078-4007374efbbe?w=600&auto=format&fit=crop&q=80",
+      "isDigital": true,
+      "isPhysical": true,
+      "digitalPrice": 3000,
+      "physicalPrice": 6500,
+      "stockQuantity": 19,
+      "digitalFormat": "MOBI",
+      "digitalFileName": "Tout_s_effondre_Chinua_Achebe.mobi"
+    }
+  ]
+}

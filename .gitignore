@@ -1,0 +1,50 @@
+# ==============================================================================
+# MN SERVIC EBOOK - Fichiers à ne jamais publier
+# ==============================================================================
+
+# Secrets & configuration locale
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Dépendances
+node_modules/
+.pnp/
+.pnp.js
+.yarn/cache
+.yarn/install-state.gz
+
+# Sauvegardes & données locales du backend
+backend/uploads/
+backend/data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Builds & caches
+dist/
+build/
+out/
+.cache/
+.tmp/
+*.log
+npm-debug.log*
+yarn-error.log*
+coverage/
+.nyc_output/
+
+# Système d'exploitation / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# Outils de test
+.playwright/
+.pytest_cache/
