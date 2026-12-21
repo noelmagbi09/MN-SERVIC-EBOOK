@@ -1,5 +1,5 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "MN SERVIC EBOOK — Librairie hybride",
   "short_name": "MN Ebook",
   "description": "Achetez des e-books et des livres papier en Côte d'Ivoire. Paiement Wave, Orange Money, MTN, Moov ou à la livraison.",
@@ -8,11 +8,18 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#f8fafc",
   "theme_color": "#047857",
-  "categories": ["books", "shopping", "education"],
+  "categories": [
+    "books",
+    "shopping",
+    "education"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -44,13 +51,23 @@
       "name": "Parcourir le catalogue",
       "short_name": "Catalogue",
       "url": "./index.html#catalogue-section",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Ma bibliothèque",
       "short_name": "Bibliothèque",
       "url": "./index.html",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
